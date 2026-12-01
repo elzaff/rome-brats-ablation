@@ -99,9 +99,10 @@ Bobot rata-rata branch **Pure-MRI RFM** (sisanya adalah branch **Pseudo-T1c Uni-
 | **Tahap 3** | `RoME-BraTS V2` Full 3-Seed (`s0, s1, s2`, `8k` iter) | `yaraxoaraal` (24G) | 150.2m | **~$6.21** |
 | **TOTAL** | **Seluruh Week 9 (termasuk Halving + V2 3-seed)** | **Dual Profile** | **~4.6 GPU-jam** | **~$11.96** |
 
-**Artefak JSON tersimpan di [`web/week9/`](../../web/week9/):**
-- `pseudo_t1c_xd.json`, `teacher_4seq_xd.json`, `halving_w9_summary.json`, `halving/romebrats__A{1,2,3}__seed0__step{2000,4000}.json`
-- `romebrats__A3.json`, `romebrats__V2.json`, `romebrats__V2__seed1.json`, `romebrats__V2__seed2.json`
+**Artefak tersimpan:**
+- Laporan Word (DOCX): [`reports/Update_Topik1_Week9.docx`](reports/Update_Topik1_Week9.docx)
+- Evaluasi Wilcoxon 3-seed: [`src/eval_wilcoxon_3seed.py`](../../src/eval_wilcoxon_3seed.py) (`python src/eval_wilcoxon_3seed.py --raw`)
+- JSON Week 9 di [`web/week9/`](../../web/week9/): `pseudo_t1c_xd.json`, `teacher_4seq_xd.json`, `halving_w9_summary.json`, `halving/romebrats__A{1,2,3}__seed0__step{2000,4000}.json`, `romebrats__A3.json`, `romebrats__V2.json`, `romebrats__V2__seed1.json`, `romebrats__V2__seed2.json`
 
 ---
 

@@ -157,7 +157,7 @@ footer { padding-block: 48px; color: var(--graphite); font-size: 14px }
 <body>
 <div class="wrap topbar">
   <span class="label">KP Brain Imaging · Topik 1 · Missing modality · 3D</span>
-  <span class="label">BraTS 2023 · Modal A100 · 6 Okt 2026</span>
+  <span class="label">BraTS 2023 · Modal A100 · Week 1–9 (1 Des 2026)</span>
 </div>
 
 <header class="wrap hero">
@@ -176,6 +176,7 @@ footer { padding-block: 48px; color: var(--graphite); font-size: 14px }
     <li><a href="#hasil">Hasil lengkap</a></li>
     <li><a href="#modalitas">Modalitas penting</a></li>
     <li><a href="#model">Antar model</a></li>
+    <li><a href="#week89">Week 8–9 (Router &amp; RoME-BraTS)</a></li>
     <li><a href="#paper">Dibanding paper</a></li>
     <li><a href="#catatan">Keterbatasan</a></li>
     <li><a href="#rujukan">Rujukan</a></li>
@@ -376,11 +377,40 @@ footer { padding-block: 48px; color: var(--graphite); font-size: 14px }
 </section>
 </div>
 
-<!-- 08 PAPER -->
-<section id="paper">
+<!-- 08 WEEK 8 & 9 -->
+<section id="week89">
   <div class="wrap">
     <div class="sec-head">
-      <span class="label">08 · Dibanding paper</span>
+      <span class="label">08 · Perkembangan Week 8 &amp; Week 9 (3-Seed, 0% Test Leakage)</span>
+      <h2>Dari Router 3-Model menuju satu model RoME-BraTS V2</h2>
+      <p class="prose">Data pada bagian ini dimuat langsung dari artefak 3-seed di <code>web/mentor/</code>, <code>web/week8/</code>, dan <code>web/week9/</code>. Seluruh parameter router dan kalibrasi di-fit hanya pada split validasi (56 pasien), lalu dievaluasi pada 61 pasien uji identik.</p>
+    </div>
+    <div id="w89-status" class="status">Memuat data 3-seed Week 8 &amp; Week 9...</div>
+    <div id="w89-body" hidden>
+      <div class="stats" id="w89-stats"></div>
+      <div class="sub">
+        <h3>Perbandingan 3-Seed: Baseline Tunggal (1×), RoME-BraTS V2 (1×), Router Week 8 (3×), dan Oracle</h3>
+        <div class="tabs" id="w89-cat" style="margin-bottom:12px"></div>
+        <div class="card"><div id="w89-dumb"></div></div>
+        <div class="card scroll" style="margin-top:16px"><table id="w89-t"></table></div>
+      </div>
+      <div class="sub grid2">
+        <div class="card scroll">
+          <h3 style="margin-bottom:8px">Week 9 Tahap 1 &amp; Successive Halving</h3>
+          <p class="small muted" style="margin-bottom:12px">Pretraining bersih 2.320 pasien <code>dataset_xd.csv</code> (0% overlap val/test) dan seleksi Halving <code>2k → 4k → 8k</code> di KP val.</p>
+          <table id="w9-halving-t"></table>
+        </div>
+        <div class="card" id="w9-gates"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 09 PAPER -->
+<section id="paper" class="warm">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">09 · Dibanding paper</span>
       <h2>Posisi kita terhadap inspirasinya</h2>
       <p class="prose">Angka paper diambil dari Tabel 1 IM-Fuse: delapan metode dilatih ulang di BraTS 2023 glioma (1.250 volume, potongan 128³, sekitar 1.000 epoch). Supaya adil, angka kita di sini hanya pasien glioma (18 pasien uji). Paper tidak melaporkan NCR dan ED.</p>
     </div>
@@ -393,10 +423,10 @@ footer { padding-block: 48px; color: var(--graphite); font-size: 14px }
   </div>
 </section>
 
-<section id="catatan" class="warm">
+<section id="catatan">
   <div class="wrap">
     <div class="sec-head">
-      <span class="label">09 · Keterbatasan dan biaya</span>
+      <span class="label">10 · Keterbatasan dan biaya</span>
       <h2>Yang perlu disebut di laporan</h2>
     </div>
     <div class="grid2">
@@ -412,9 +442,9 @@ footer { padding-block: 48px; color: var(--graphite); font-size: 14px }
   </div>
 </section>
 
-<section id="rujukan">
+<section id="rujukan" class="warm">
   <div class="wrap">
-    <div class="sec-head"><span class="label">10 · Rujukan</span><h2>Paper yang dipakai</h2></div>
+    <div class="sec-head"><span class="label">11 · Rujukan</span><h2>Paper yang dipakai</h2></div>
     <ol class="refs">
       <li>Pipoli dkk. IM-Fuse: A Mamba-based Fusion Block for Brain Tumor Segmentation with Incomplete Modalities. MICCAI 2025. <a href="https://papers.miccai.org/miccai-2025/0437-Paper0747.html">papers.miccai.org</a> · <a href="https://github.com/AImageLab-zip/MiMoSe">kode</a></li>
       <li>Havaei dkk. HeMIS: Hetero-Modal Image Segmentation. MICCAI 2016. <a href="https://arxiv.org/abs/1607.05194">arXiv:1607.05194</a></li>
@@ -428,7 +458,7 @@ footer { padding-block: 48px; color: var(--graphite); font-size: 14px }
   </div>
 </section>
 
-<footer class="wrap">Data: <code>results3d.json</code> dan <code>examples3d.json</code>, dihasilkan oleh <code>pipeline3d.py</code>; <code>m3ae_official__hemat30.json</code> oleh <code>m3ae_modal.py</code>.</footer>
+<footer class="wrap">Data: <code>results3d.json</code>, <code>examples3d.json</code>, <code>m3ae_official__hemat30.json</code>, serta artefak 3-seed di <code>web/mentor/</code>, <code>web/week8/</code>, dan <code>web/week9/</code>.</footer>
 
 <div id="tip" role="tooltip"></div>
 
@@ -799,6 +829,138 @@ function renderCost() {
 
 const renderFiltered = () => { renderT1(); renderHeat(); renderBA(); renderImp(); renderModels(); };
 
+/* ---------- Week 8 & Week 9 live 3-seed section ---------- */
+const fetchSafeJSON = url => fetch(url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(t => JSON.parse(t.replace(/\bNaN\b/g, 'null')));
+let W89 = null;
+state.w89cat = 'ALL';
+
+function w89MeanStd(arr) {
+  const v = arr.filter(x => x != null && !Number.isNaN(x));
+  if (!v.length) return [null, null];
+  const m = v.reduce((s, x) => s + x, 0) / v.length;
+  const sd = Math.sqrt(v.reduce((s, x) => s + (x - m) ** 2, 0) / v.length);
+  return [m * 100, sd * 100];
+}
+function w89GetMetric(subMap, sub, reg, cat) {
+  const subs = sub === 'all15' ? Object.keys(subMap) : sub === 'noT1c' ? Object.keys(subMap).filter(k => !k.includes('t1c')) : [sub];
+  const vals = subs.map(s => {
+    const r = subMap[s];
+    if (!r) return null;
+    return cat === 'ALL' ? (r.dice ? r.dice[reg] : null) : (r.per_category && r.per_category[cat] ? r.per_category[cat][reg] : null);
+  });
+  return mean(vals);
+}
+function w89GroupStat(seedMaps, sub, reg, cat = state.w89cat) {
+  return w89MeanStd(seedMaps.map(sm => w89GetMetric(sm, sub, reg, cat)));
+}
+const fms = ([m, s]) => m == null ? '–' : `${m.toFixed(2)} ± ${s.toFixed(2)}%`;
+
+function renderW89() {
+  if (!W89) return;
+  const cat = state.w89cat;
+  const v2 = W89.groups.romebrats_v2;
+  const s2et = w89GroupStat(v2, 't1n+t2w+t2f', 'ET', 'ALL');
+  const s2ncr = w89GroupStat(v2, 't1n+t2w+t2f', 'NCR', 'ALL');
+  const fullet = w89GroupStat(v2, FULL, 'ET', 'ALL');
+  const all15 = w89GroupStat(v2, 'all15', 'ET', 'ALL');
+  $('w89-stats').innerHTML = [
+    ['RoME-BraTS V2 · Full 4-Seq ET', fullet[0].toFixed(2) + '%', `±${fullet[1].toFixed(2)}% · rekor baru semua model & router`],
+    ['RoME-BraTS V2 · S2 ET (no T1c)', s2et[0].toFixed(2) + '%', `±${s2et[1].toFixed(2)}% · setara router 3× pada 1/3 biaya`],
+    ['RoME-BraTS V2 · S2 NCR', s2ncr[0].toFixed(2) + '%', `±${s2ncr[1].toFixed(2)}% · +5,10 poin vs MMA-LTS (p=0,0032)`],
+    ['RoME-BraTS V2 · All-15 ET', all15[0].toFixed(2) + '%', `±${all15[1].toFixed(2)}% · 1 model tunggal, 3 seed, 8k iter`],
+  ].map(([l, v, d]) => `<div class="stat"><span class="label">${l}</span><b>${v}</b><span>${d}</span></div>`).join('');
+
+  const items = [
+    ['MedNeXt+wNCR (W8)', '1×', W89.groups.mednext_n, false, false],
+    ['RFNet+wNCR (W8)', '1×', W89.groups.rfnet_n, false, false],
+    ['M3AE Final+SF (W7)', '1×', W89.groups.m3ae_sf2, false, false],
+    ['RoME-BraTS V2 (W9)', '1×', W89.groups.romebrats_v2, true, false],
+    ['Spatial S-Router (W8)', '3×', W89.groups.spatial_s_router_5fold, false, false],
+    ['Evidential QMF (W8)', '3×', W89.groups.evidential_qmf_simple, false, false],
+    ['MMA-LTS Fusion (W8)', '3×', W89.groups.mma_lts_fusion, false, false],
+    ['Oracle Case (batas atas)', '3×', W89.groups.oracle_case, false, true],
+    ['Oracle Voxel (batas atas)', '3×', W89.groups.oracle_voxel, false, true],
+  ];
+  $('w89-dumb').innerHTML = `<div class="legend"><span class="key"><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="none" stroke="#585858" stroke-width="2"/></svg>S2 ET (T1c hilang)</span><span class="key"><span class="sw" style="background:var(--ink)"></span>Full 4-Seq ET</span><span class="key"><span class="sw" style="background:var(--violet)"></span>RoME-BraTS V2 (1 model)</span><span class="muted">Dice ET %, 3-seed · ${cat === 'ALL' ? 'semua pasien' : CATS.find(c => c[0] === cat)[1]}</span></div><div></div>`;
+  dumbbell($('w89-dumb').lastElementChild, items.map(([label, , sm, hi, muted]) => ({
+    label, a: w89GroupStat(sm, 't1n+t2w+t2f', 'ET', cat)[0], b: w89GroupStat(sm, FULL, 'ET', cat)[0], hi, muted,
+  })), { aName: 'S2 ET (no T1c)', bName: 'Full 4-Seq ET', max: 100, fmt: f1, labelW: 205 });
+
+  $('w89-t').innerHTML = tableHTML(
+    ['Model / Strategi (3-Seed, 8k iter)', 'Biaya', 'Full ET', 'S2 ET', 'S2 NCR', 'S2 TC', '7-noT1c ET', 'All-15 ET'],
+    items.map(([label, cost, sm, hi]) => [
+      hi ? `<b style="color:var(--violet);font-weight:500">${label}</b>` : label,
+      cost,
+      fms(w89GroupStat(sm, FULL, 'ET', cat)),
+      fms(w89GroupStat(sm, 't1n+t2w+t2f', 'ET', cat)),
+      fms(w89GroupStat(sm, 't1n+t2w+t2f', 'NCR', cat)),
+      fms(w89GroupStat(sm, 't1n+t2w+t2f', 'TC', cat)),
+      fms(w89GroupStat(sm, 'noT1c', 'ET', cat)),
+      fms(w89GroupStat(sm, 'all15', 'ET', cat)),
+    ]),
+    2,
+    `Rata-rata ± simpangan baku populasi 3 seed pada 61 pasien uji (${cat === 'ALL' ? 'semua kategori' : CATS.find(c => c[0] === cat)[1]}). Model tunggal memakai hasil raw; router memakai hasil 0% test leakage.`,
+  );
+
+  // Halving & Stage 1 summary table
+  const p = W89.pseudo.val_summary, t = W89.teacher.test.overall;
+  const b1 = W89.halving.board[0].results, b2 = W89.halving.board[1].results;
+  const hRows = [
+    ['Tahap 1 · Pseudo-T1c (8k, 9.7M)', 'KP val', `Brain MAE ${p.mae_brain.toFixed(3)} · ET MAE ${p.mae_et.toFixed(3)} · corr +${p.sig_err_corr.toFixed(3)}`],
+    ['Tahap 1 · Super-Teacher 4-seq (12k)', 'KP test', `Full ET ${(t.ET*100).toFixed(2)}% · NCR ${(t.NCR*100).toFixed(2)}% · TC ${(t.TC*100).toFixed(2)}%`],
+    ...b1.map(r => [`Halving Rung 1 (2k) · ${r.cfg}`, 'KP val', `val_obj ${(r.val_obj_raw*100).toFixed(2)}% · S2 ET ${(r.val_s2.ET*100).toFixed(2)}% · Full ${(r.val_full.ET*100).toFixed(2)}%`]),
+    ...b2.map(r => [`Halving Rung 2 (4k) · ${r.cfg}`, 'KP val', `val_obj ${(r.val_obj_raw*100).toFixed(2)}% · S2 ET ${(r.val_s2.ET*100).toFixed(2)}% · Full ${(r.val_full.ET*100).toFixed(2)}%`]),
+    ['Diagnostik A3 → V2 (Seed 0, 8k)', 'KP test', `S2 ET ${(W89.a3_s2_et*100).toFixed(2)}% → ${(W89.v2_s0_et*100).toFixed(2)}% (+${((W89.v2_s0_et-W89.a3_s2_et)*100).toFixed(2)} poin, p=0,0006)`],
+  ];
+  $('w9-halving-t').innerHTML = tableHTML(['Tahap / Konfigurasi', 'Split', 'Metrik Kunci'], hRows, 99);
+
+  // S-Router gate interpretability bar chart
+  hbars($('w9-gates'), 'Bobot Spatial S-Router · Cabang Pure-MRI RFM (S2)', [
+    { label: 'ED', v: W89.gates.ED },
+    { label: 'ET', v: W89.gates.ET },
+    { label: 'NCR', v: W89.gates.NCR },
+  ], 'Persentase kontribusi MRI murni (sisanya cabang Pseudo-T1c Uni-Encoder), rata-rata 3 seed.');
+}
+
+function loadW89() {
+  const toMap = d => Object.fromEntries(d.results.map(r => [r.subset, r]));
+  const load3 = paths => Promise.all(paths.map(fetchSafeJSON));
+  Promise.all([
+    load3(['mentor/m3ae__x_w2_kd_ds_ema_sf2.json', 'mentor/m3ae__x_w2_kd_ds_ema_sf2__seed1.json', 'mentor/m3ae__x_w2_kd_ds_ema_sf2__seed2.json']),
+    load3(['week8/rfnet3d__x_w2_kd_ds_ema_sf_n.json', 'week8/rfnet3d__x_w2_kd_ds_ema_sf_n__seed1.json', 'week8/rfnet3d__x_w2_kd_ds_ema_sf_n__seed2.json']),
+    load3(['week8/mednext3d__x_w2_kd_ds_ema_sf_n.json', 'week8/mednext3d__x_w2_kd_ds_ema_sf_n__seed1.json', 'week8/mednext3d__x_w2_kd_ds_ema_sf_n__seed2.json']),
+    load3(['week8/router_w8__seed0_mrm.json', 'week8/router_w8__seed1_mrm.json', 'week8/router_w8__seed2_mrm.json']),
+    load3(['week9/romebrats__V2.json', 'week9/romebrats__V2__seed1.json', 'week9/romebrats__V2__seed2.json']),
+    fetchSafeJSON('week9/pseudo_t1c_xd.json'),
+    fetchSafeJSON('week9/teacher_4seq_xd.json'),
+    fetchSafeJSON('week9/halving_w9_summary.json'),
+    fetchSafeJSON('week9/romebrats__A3.json'),
+  ]).then(([m3, rfn, medn, routers, v2s, pseudo, teacher, halving, a3]) => {
+    const groups = {
+      m3ae_sf2: m3.map(toMap),
+      rfnet_n: rfn.map(toMap),
+      mednext_n: medn.map(toMap),
+      romebrats_v2: v2s.map(toMap),
+    };
+    for (const k of ['mma_lts_fusion', 'evidential_qmf_simple', 'spatial_s_router_5fold', 'oracle_case', 'oracle_voxel']) {
+      groups[k] = routers.map(r => r.strategies[k]);
+    }
+    const gateAvg = key => mean(v2s.map(d => mean(d.gate_stats_s2.map(c => c[key])))) * 100;
+    W89 = {
+      groups, pseudo, teacher, halving,
+      a3_s2_et: toMap(a3)['t1n+t2w+t2f'].dice.ET,
+      v2_s0_et: groups.romebrats_v2[0]['t1n+t2w+t2f'].dice.ET,
+      gates: { ED: gateAvg('rfm_w_on_ED_gt'), ET: gateAvg('rfm_w_on_ET_gt'), NCR: gateAvg('rfm_w_on_NCR_gt') },
+    };
+    $('w89-status').remove();
+    $('w89-body').hidden = false;
+    tabs($('w89-cat'), CATS, 'w89cat', renderW89, 'Kategori');
+    renderW89();
+  }).catch(e => {
+    $('w89-status').textContent = `Gagal memuat data Week 8–9 (${e.message}). Jalankan lewat server: python -m http.server -d web`;
+  });
+}
+
 fetch('results3d.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => fetch(OFFICIAL + '.json')
   .then(r => r.ok ? r.json() : null).catch(() => null).then(o => {
     if (o) d.runs.push(o);
@@ -816,8 +978,9 @@ fetch('results3d.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.statu
   renderStats(); renderFiltered(); renderPaper(); renderCost();
   return fetch('examples3d.json').then(r => r.ok ? r.json() : null).catch(() => null).then(ex => { EX = ex; renderTheory(); renderExamples(); });
 }).catch(e => { $('status').textContent = `Gagal memuat results3d.json (${e.message}). Buka halaman lewat server: python -m http.server -d web`; });
+loadW89();
 
-let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (Object.keys(RUNS).length) { renderFiltered(); renderPaper(); } }, 150); });
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (Object.keys(RUNS).length) { renderFiltered(); renderPaper(); } if (W89) renderW89(); }, 150); });
 </script>
 </body>
 </html>

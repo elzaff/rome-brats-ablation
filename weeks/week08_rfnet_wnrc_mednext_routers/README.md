@@ -90,6 +90,7 @@ Sumber terverifikasi: [`web/week8/router_w8__seed0_mrm.json`](../../web/week8/ro
 
 ## Artefak & Kode
 
+- Laporan Word (DOCX): [`reports/Update_Topik1_Week8.docx`](reports/Update_Topik1_Week8.docx)
 - Evaluasi Wilcoxon 3-seed: [`src/eval_wilcoxon_3seed.py`](../../src/eval_wilcoxon_3seed.py)
 - Router & Oracle Benchmark GPU: [`src/router_w8.py`](../../src/router_w8.py)
 - Model `MedNeXt3D` + training: [`src/pipeline3d.py`](../../src/pipeline3d.py)
