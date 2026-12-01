@@ -1,0 +1,46 @@
+# Python & tooling caches
+__pycache__/
+*.py[cod]
+*$py.class
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+.venv/
+venv/
+
+# IDE & local tooling
+.claude/
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Large raw datasets & archives (keep dataset.csv and data/dataset_xd.csv tracked)
+brain_segmentation.zip
+*.zip
+brain_segmentation/train/
+brain_segmentation/val/
+brain_segmentation/test/
+brain_segmentation/brats-data-for-segmentation-and-classification*
+
+# Local PDF paper library (summaries live in docs/RINGKASAN_PAPER.md)
+Paper/
+*.pdf
+
+# Model checkpoints & medical imaging volumes
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.nii
+*.nii.gz
+*.npy
+*.npz
+*.h5
+
+# Logs & build artifacts
+*.log
+experiments/kaggle_uafaimm/build/

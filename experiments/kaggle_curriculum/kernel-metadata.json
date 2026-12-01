@@ -1,0 +1,17 @@
+{
+  "id": "elzaff/kp-m3ae-curriculum",
+  "title": "kp-m3ae-curriculum",
+  "code_file": "m3ae_curriculum.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [
+    "elzaff/kp-uafaimm-prep"
+  ],
+  "model_sources": []
+}

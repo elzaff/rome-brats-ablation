@@ -1,0 +1,120 @@
+# 3D Brain Tumor Segmentation under Missing T1c (BraTS 2023)
+
+Penelitian dan implementasi segmentasi tumor otak 3D tahan-modalitas-hilang (*Missing-Modality Robustness*) pada **BraTS 2023** (387 pasien campuran **Glioma [GLI]**, **Meningioma [MEN]**, dan **Metastasis [MET]**), dengan fokus utama mempertahankan performa **Enhancing Tumor (ET)** saat sekuens kontras **T1c hilang** (Skenario 2: `T1n + T2w + T2f`) sekaligus menjaga **NCR**, input 4-sekuens lengkap, dan seluruh 15 kombinasi sekuens.
+
+---
+
+## Ringkasan Progres (Week 1 – Week 9)
+
+Seluruh angka 3D di bawah diukur pada **61 pasien uji identik** (`18 GLI / 17 MEN / 26 MET`) dengan split tetap (`270 train / 56 val / 61 test`) dan **0% test leakage** (seluruh kalibrasi & bobot router di-fit hanya di `val`).
+
+| Tahap | Model / Metode Utama | Budget | Seeds | S2 ET (no T1c) | S2 NCR | Full 4-Seq ET | All-15 ET | Catatan Kunci |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| [Week 1](weeks/week01_2d_baseline/README.md) | 2D `segformer_b2:v2` | 2D | 1 | 51.3% | 18.5% | 77.7% | — | Baseline 2D slice; tanpa dropout S2 ET 3.8–10.8% |
+| [Week 2](weeks/week02_3d_baselines/README.md) | 3D `m3ae:adaptive` / `rfnet3d:adaptive` | 8k iter | 1 | 35.9% / 36.6% | 28.1% / 27.8% | 71.9% / 69.2% | — | Migrasi penuh volume 3D (`96³`), 6 arsitektur |
+| [Week 3](weeks/week03_official_m3ae/README.md) | Official M3AE (`30+30 ep`) vs Ringkas | 30+30 ep | 1 | 15.6% vs 35.9% | — | 67.2% vs 71.9% | — | Kode resmi underfit di budget pendek (min-max + random crop) |
+| [Week 4](weeks/week04_curriculum_uafaimm/README.md) | Scenario Curriculum & Audit UAF-AIMM | 8k iter | 1 | 34.1%–35.5% | — | 69.1%–69.9% | — | Negative result: tunda T1c-hilang kurangi paparan & turunkan ET |
+| [Week 5](weeks/week05_et_weight_kd_ds_ema/README.md) | M3AE + `w2 + ET-KD + DS + EMA` | 8k iter | 1 | 40.0% | 24.8% | 71.3% | — | Terobosan >40% (`+4.4 pts, p<0.001`); NCR turun `-3.9 pts` |
+| [Week 6](weeks/week06_schedule_free_cross_arch/README.md) | + **Schedule-Free AdamW** (3 arsitektur) | 8k iter | 1 | 40.7% / 41.2% | 27.6% / 27.1% | 71.9% / 71.6% | — | SF pulihkan NCR M3AE; metode menang atas kontrol+cal di 3 arch |
+| [Week 7](weeks/week07_3seed_validation/README.md) | Validasi 3-Seed (M3AE / UNet / RFNet) | 8k iter | 3 | 41.04% / 40.67% | 25.65% / 23.67% | 72.25% / 72.70% | 52.63% | 18 run 3-seed; catatan mentor `[a]` wNCR & `[b]` Wilcoxon |
+| [Week 8](weeks/week08_rfnet_wnrc_mednext_routers/README.md) | Fix `[a]` `RFNet_n` + `MedNeXt3D` (3s) | 8k iter | 3 | 40.57% / 38.30% | 27.23% / 22.01% | 72.73% / 71.13% | 52.90% | `[a]` NCR pulih `+3.56 pts (p<0.001)`; MedNeXt `+7.28 pts` |
+| [Week 8](weeks/week08_rfnet_wnrc_mednext_routers/README.md) | Zero-Leakage Routers (`M3AE+RFNet_n+MedNeXt`, 3×) | 8k iter | 3 | **43.11 ± 0.62%** | 27.43 ± 0.93% *(S-Router)* | 75.16 ± 0.41% *(Evid)* | **55.87 ± 0.52%** *(Evid)* | `+2.06` S2 ET, `+2.91` Full ET, `+3.23` All-15 (`p<0.001`) |
+| **[Week 9](weeks/week09_rome_brats/README.md)** | **`RoME-BraTS V2` (1 Model Tunggal, 1×)** | 8k iter | **3** | **42.94 ± 0.40%** | **28.96 ± 0.36%** | **75.47 ± 1.23%** | **54.97 ± 1.13%** | **Rekor Full ET, S2 NCR (`+5.10 p=0.0039` vs mma_lts), & GLI `49.44%`; setara 3-model router pada 1/3 cost** |
+| *Ceiling* | `oracle_case` / **`oracle_voxel`** | 8k iter | 3 | 45.04% / **55.92%** | 28.45% / **40.09%** | 75.91% / **82.02%** | 57.55% / **66.44%** | Bukti headroom +10.88 pts untuk scaling & routing per-voxel (Week 10) |
+
+---
+
+## Navigasi Per Minggu (Hasil, Notes, & Plan Next Week)
+
+Setiap folder minggu berisi `README.md` terstruktur (**Ringkasan**, **Tabel Hasil**, **Notes & Analisis Jujur**, **Artefak**, dan **Plan Next Week**) beserta laporan aslinya:
+
+| Minggu | Folder | Fokus Utama | Status |
+| :---: | :--- | :--- | :---: |
+| **Week 1** | [`weeks/week01_2d_baseline/`](weeks/week01_2d_baseline/README.md) | 2D Missing-Modality Baselines (19 run, viewer 2D) | ✅ Done |
+| **Week 2** | [`weeks/week02_3d_baselines/`](weeks/week02_3d_baselines/README.md) | 3D Volumetric Benchmark (6 arsitektur, viewer 3D) | ✅ Done |
+| **Week 3** | [`weeks/week03_official_m3ae/`](weeks/week03_official_m3ae/README.md) | Reproduksi & Audit Kode Resmi M3AE (`30+30 ep`) | ✅ Done |
+| **Week 4** | [`weeks/week04_curriculum_uafaimm/`](weeks/week04_curriculum_uafaimm/README.md) | Curriculum Urutan Skenario & Audit UAF-AIMM | ✅ Done |
+| **Week 5** | [`weeks/week05_et_weight_kd_ds_ema/`](weeks/week05_et_weight_kd_ds_ema/README.md) | Ablasi Curriculum ET Weight + ET-KD + DS + EMA (`40.0%`) | ✅ Done |
+| **Week 6** | [`weeks/week06_schedule_free_cross_arch/`](weeks/week06_schedule_free_cross_arch/README.md) | Schedule-Free AdamW, Proteksi NCR, & Uji 3 Arsitektur | ✅ Done |
+| **Week 7** | [`weeks/week07_3seed_validation/`](weeks/week07_3seed_validation/README.md) | Validasi 3-Seed Penuh (18 run) & Feedback Mentor `[a]`/`[b]` | ✅ Done |
+| **Week 8** | [`weeks/week08_rfnet_wnrc_mednext_routers/`](weeks/week08_rfnet_wnrc_mednext_routers/README.md) | Fix `[a]`/`[b]`, Expert C (`MedNeXt3D`), & 6 Router + Oracle (3-seed) | ✅ Done |
+| **Week 9** | [`weeks/week09_rome_brats/`](weeks/week09_rome_brats/README.md) | `RoME-BraTS V2` Unified Internal-Router + Pseudo-T1c + Super-Teacher Proto-KD (3-seed) | ✅ Done |
+| **Week 10** | [`weeks/week10_sota_scaling/`](weeks/week10_sota_scaling/README.md) | Scaling 24k–32k iter (`128³`), BraTS Post-Processing, HD95 & Benchmark Literatur | 🔜 Next |
+
+Master tracker lintas Week 8–10: [`docs/PLAN_WEEK_8_9_10.md`](docs/PLAN_WEEK_8_9_10.md).
+
+---
+
+## Struktur Repositori
+
+```text
+.
+├── README.md                              # Ringkasan proyek, tabel progres, & navigasi
+├── .gitignore                             # Mengecualikan raw PNG/ZIP, PDF paper, bobot .pt, cache
+├── src/                                   # Kode inti training, routing, & evaluasi
+│   ├── pipeline3d.py                      # Framework utama 3D (UNet3D, HeMIS, RFNet, mmFormer, ShaSpec, M3AE, MedNeXt3D)
+│   ├── router_w8.py                       # Benchmark 6 strategi router nol-leakage + Case/Voxel Oracle (GPU)
+│   ├── pretrain_w9.py                     # Tahap 1 Week 9: Heteroscedastic Pseudo-T1c & 4-Seq Super-Teacher (dataset_xd)
+│   ├── romebrats_w9.py                    # Tahap 2-3 Week 9: RoME-BraTS V2 + Successive Halving (2k->4k->8k)
+│   ├── eval_wilcoxon_3seed.py             # Evaluasi 3-seed & paired Wilcoxon per pasien (arahan mentor [b])
+│   ├── m3ae_modal.py                      # Runner Modal untuk kode resmi M3AE (Week 3)
+│   ├── pipeline.py                        # Pipeline baseline 2D (Week 1)
+│   └── download_brats3d.py                # Downloader BraTS 2023 ke Modal Volume
+├── weeks/                                 # Dokumentasi, hasil, notes, laporan DOCX, & plan per minggu
+│   ├── week01_2d_baseline/
+│   ├── ...
+│   ├── week08_rfnet_wnrc_mednext_routers/
+│   ├── week09_rome_brats/
+│   └── week10_sota_scaling/
+├── docs/                                  # Dokumen referensi, tracker roadmap, ringkasan paper, & gambar
+│   ├── PLAN_WEEK_8_9_10.md
+│   ├── RINGKASAN_PAPER.md
+│   ├── Topik_KP_Brain_Imaging.md
+│   └── img/
+├── data/                                  # Metadata split tambahan (2.286+ pasien BraTS 2023 non-val/non-test)
+│   └── dataset_xd.csv
+├── brain_segmentation/                    # Split utama KP (387 pasien); folder gambar di-gitignore
+│   └── dataset.csv
+├── web/                                   # Dashboard interaktif HTML + artefak JSON mentah semua eksperimen
+│   ├── index.html                         # Viewer hasil 2D
+│   ├── index3d.html                       # Viewer hasil 3D
+│   ├── curriculum/                        # JSON ablasi Week 4–5
+│   ├── mentor/                            # JSON 3-seed Week 6–7
+│   ├── week8/                             # JSON RFNet_n, MedNeXt3D, & Router Week 8
+│   └── week9/                             # JSON Pseudo-T1c, Super-Teacher, Halving, & RoME-BraTS V2 (3-seed)
+├── experiments/                           # Runner eksperimen pendukung (Kaggle & PC lokal)
+│   ├── kaggle_curriculum/
+│   ├── kaggle_uafaimm/
+│   └── local_pcd/
+└── third_party/m3ae/                      # Kode resmi M3AE ber-patch (# KP:)
+```
+
+---
+
+## Quickstart
+
+### 1. Jalankan Evaluasi 3-Seed & Paired Wilcoxon (`[b]`)
+```bash
+python src/eval_wilcoxon_3seed.py --router-json \
+  web/week8/router_w8__seed0_mrm.json \
+  web/week8/router_w8__seed1_mrm.json \
+  web/week8/router_w8__seed2_mrm.json
+```
+
+### 2. Buka Dashboard Visualisasi 2D & 3D
+```bash
+python -m http.server 8000 -d web
+# 2D: http://localhost:8000/index.html
+# 3D: http://localhost:8000/index3d.html
+```
+
+### 3. Training & Routing di Modal GPU (A100)
+```bash
+# Training model 3D (contoh: MedNeXt3D atau RFNet+wNCR)
+modal run --detach src/pipeline3d.py --runs mednext3d:x_w2_kd_ds_ema_sf_n --seed 0 --spawn
+
+# Evaluasi Multi-Model Router nol-leakage (15 subset)
+modal run --detach src/router_w8.py \
+  --runs m3ae__x_w2_kd_ds_ema_sf2,rfnet3d__x_w2_kd_ds_ema_sf_n,mednext3d__x_w2_kd_ds_ema_sf_n \
+  --tag seed0_mrm --spawn
+```

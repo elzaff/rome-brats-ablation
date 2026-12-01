@@ -1,0 +1,266 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BraTS Modality Ablation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one column of chart panels, one model picker. Grey = baseline, blue = adaptive; label colours follow the dataset (NCR blue, ED yellow, ET red). */
+:root {
+  --bg: #f6f8fa; --panel: #ffffff; --ink: #0f1b2d; --muted: #5a677a; --line: #e2e7ee;
+  --base: #9aa5b4; --adapt: #1e40af; --kd: #7c3aed; --v2: #15803d; --v2p50: #c2610a;
+  --m1: #1e40af; --m2: #0f766e; --m3: #c2610a; --m4: #be185d; --m5: #4d7c0f;
+  --ncr: #2563eb; --ed: #ca8a04; --et: #dc2626; --wt: #334155;
+  --font: "Fira Sans", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0b1017; --panel: #121923; --ink: #e6ebf2; --muted: #93a0b3; --line: #222c39;
+  --base: #5b6778; --adapt: #7b9bff; --kd: #c4a5ff; --v2: #4ade80; --v2p50: #f0a04b;
+  --m1: #7b9bff; --m2: #2dd4bf; --m3: #f0a04b; --m4: #f472b6; --m5: #a3e635;
+  --ncr: #60a5fa; --ed: #facc15; --et: #f87171; --wt: #cbd5e1; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0b1017; --panel: #121923; --ink: #e6ebf2; --muted: #93a0b3; --line: #222c39;
+  --base: #5b6778; --adapt: #7b9bff; --kd: #c4a5ff; --v2: #4ade80; --v2p50: #f0a04b;
+  --m1: #7b9bff; --m2: #2dd4bf; --m3: #f0a04b; --m4: #f472b6; --m5: #a3e635;
+  --ncr: #60a5fa; --ed: #facc15; --et: #f87171; --wt: #cbd5e1; color-scheme: dark }
+
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font); font-variant-numeric: tabular-nums }
+.wrap { max-width: 1080px; margin: 0 auto; padding-inline: 16px; padding-block: 24px 48px; display: grid; gap: 16px }
+header { display: grid; gap: 4px }
+h1 { font-size: 1.4rem; font-weight: 600; margin: 0 }
+h2 { font-size: 1rem; font-weight: 600; margin: 0 }
+.meta, .note { color: var(--muted); font-size: .84rem; margin: 0 }
+.finding { font-size: 1rem; margin: 6px 0 0; max-width: 75ch }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 12px; min-width: 0 }
+.panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 16px }
+.trio { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .8rem; color: var(--muted) }
+.sw { display: inline-block; width: 14px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px }
+.sw.line { height: 0; border-top: 2px solid; border-radius: 0; vertical-align: 3px }
+.sw.dash { border-top-style: dashed }
+svg { width: 100%; height: auto; display: block }
+svg text { fill: var(--muted); font: 12px var(--font) }
+svg text.ink { fill: var(--ink) }
+select, .mods button { font: 500 .85rem var(--font); color: var(--ink); min-height: 36px; cursor: pointer }
+select { padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); max-width: 100% }
+.pick { display: flex; align-items: center; gap: 8px; font-size: .84rem; color: var(--muted) }
+.mods { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden }
+.mods button { border: 0; background: var(--panel); padding: 0 12px }
+.mods button + button { border-left: 1px solid var(--line) }
+.mods button[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; background: var(--bg) }
+button:focus-visible, select:focus-visible { outline: 2px solid var(--adapt); outline-offset: 2px }
+.viewer { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px }
+figure { margin: 0; display: grid; gap: 4px; min-width: 0; align-content: start }
+figure canvas { width: 100%; aspect-ratio: 1; border-radius: 4px; background: #000; display: block }
+figure.off canvas { opacity: .2 }
+figcaption { font-size: .78rem; color: var(--muted); line-height: 1.35 }
+figcaption b { color: var(--ink); font-weight: 500 }
+.err { color: var(--et); font-size: .85rem }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>BraTS Modality Ablation</h1>
+    <p class="meta" id="meta">Memuat hasil…</p>
+    <p class="finding" id="finding"></p>
+  </header>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Seberapa tahan tiap model saat modalitas hilang?</h2>
+      <div id="c-robust"></div>
+      <div class="legend"><span class="mode-legend" style="display:contents"></span><span><i class="sw line" style="border-color:var(--ink)"></i>Dice dengan 4 modalitas</span></div>
+      <p class="note">Bar = rata-rata Dice (WT, TC, ET) di 14 kombinasi yang tidak lengkap.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Dice turun seiring modalitas berkurang</h2>
+      <div id="c-decay"></div>
+      <div class="legend" id="decay-legend"></div>
+      <p class="note">Rata-rata Dice (WT, TC, ET) untuk semua kombinasi dengan jumlah modalitas yang sama.</p>
+    </section>
+  </div>
+
+  <div class="panel-head">
+    <h2>Detail per model</h2>
+    <label class="pick">Model <select id="f-model"></select></label>
+  </div>
+
+  <section class="panel">
+    <h2>Skenario di dokumen topik</h2>
+    <div class="trio" id="c-scen"></div>
+    <div class="legend mode-legend"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Modalitas paling kritikal (model baseline)</h2>
+    <div id="c-crit"></div>
+    <div class="legend"><span><i class="sw" style="background:var(--ncr)"></i>NCR</span><span><i class="sw" style="background:var(--ed)"></i>ED</span><span><i class="sw" style="background:var(--et)"></i>ET</span><span><i class="sw" style="background:var(--wt)"></i>WT</span></div>
+    <p class="note">Relative drop Dice saat satu modalitas dihapus dan tiga lainnya tetap ada. Bar makin panjang = modalitas itu makin penting untuk region tersebut.</p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Contoh prediksi</h2>
+      <div class="pick"><select id="f-case" aria-label="Kasus"></select><span class="mods" id="f-mods" role="group" aria-label="Modalitas tersedia"></span></div>
+    </div>
+    <div class="viewer" id="viewer"></div>
+    <p class="note">Klik modalitas untuk menghilangkannya. Overlay: <span style="color:var(--ncr)">NCR</span>, <span style="color:var(--ed)">ED</span>, <span style="color:var(--et)">ET</span>.</p>
+  </section>
+</div>
+
+<script>
+const MODS = ["t1n", "t1c", "t2w", "t2f"];
+const KEY = ["WT", "TC", "ET"];
+const MODEL_NAME = { unet_r34: "U-Net", segformer_b2: "SegFormer", swinunetr_v2: "SwinUNETR-v2", hemis2d: "HeMIS-2D", mmformer2d: "mmFormer-lite", unet_convnext: "U-Net (ConvNeXt)", ensemble: "Ensemble U-Net+SegFormer" };
+const MODEL_COLOR = { unet_r34: "var(--m1)", segformer_b2: "var(--m2)", swinunetr_v2: "var(--m3)", hemis2d: "var(--m4)", mmformer2d: "var(--m5)", unet_convnext: "var(--kd)", ensemble: "var(--ink)" };
+const MODES = [["baseline", "var(--base)", "5 4"], ["adaptive", "var(--adapt)", ""], ["kd", "var(--kd)", "1 3"], ["v2", "var(--v2)", ""], ["v2p50", "var(--v2p50)", "8 3"]];
+const modesOf = m => MODES.filter(([md]) => run(m, md));
+const SCEN = [["t1n+t1c+t2w+t2f", "Lengkap"], ["t1n+t1c+t2w", "S1 tanpa t2f"], ["t1n+t2w+t2f", "S2 tanpa t1c"], ["t1n+t1c", "S3 hanya T1"], ["t1n+t2f", "S4 t1n+t2f"], ["t1n", "S5 hanya t1n"]];
+const $ = id => document.getElementById(id);
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const bad = v => v == null || Number.isNaN(v);
+const fmt = v => bad(v) ? "–" : v.toFixed(2);
+const mean = a => { const v = a.filter(x => !bad(x)); return v.length ? v.reduce((p, q) => p + q, 0) / v.length : NaN; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const svg = (W, H, label, body) => `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${body}</svg>`;
+
+const S = { model: null, case: null, mods: new Set(MODS) };
+let D, RUN = {};
+const run = (m, md) => RUN[m + "__" + md];
+const dice = (r, sub, g) => r?.results.find(x => x.subset === sub)?.dice[g];
+const key3 = (r, sub) => mean(KEY.map(g => dice(r, sub, g)));
+const avgMiss = r => mean(r.results.slice(1).map(x => mean(KEY.map(g => x.dice[g]))));
+const drop = (r, sub, g) => { const f = dice(r, D.subsets[0], g), v = dice(r, sub, g); return f && !bad(v) ? (f - v) / f * 100 : NaN; };
+const models = () => [...new Set(D.runs.map(r => r.model))];
+
+function xAxis(x, y0, y1, ticks, suffix = "") {
+  return ticks.map(t => `<line x1="${x(t)}" x2="${x(t)}" y1="${y0}" y2="${y1}" stroke="var(--line)"/><text x="${x(t)}" y="${y1 + 16}" text-anchor="middle">${t}${suffix}</text>`).join("");
+}
+
+function chartRobust() {
+  const ms = models(), W = 520, L = 110, R = 44, T = 4;
+  const grps = ms.map(m => modesOf(m).length * 18 + 16), H = T + grps.reduce((a, b) => a + b, 0) + 22;
+  const x = v => L + v * (W - L - R);
+  let b = xAxis(x, T, H - 22, [0, .25, .5, .75, 1]), y0 = T;
+  ms.forEach((m, i) => {
+    const y = y0 + 8; y0 += grps[i];
+    b += `<text x="0" y="${y + 11}" class="ink">${MODEL_NAME[m] ?? m}</text>`;
+    modesOf(m).forEach(([md, color], j) => {
+      const r = run(m, md);
+      const v = avgMiss(r), full = key3(r, D.subsets[0]), yy = y + j * 18;
+      b += `<rect x="${L}" y="${yy}" width="${Math.max(0, x(v) - L)}" height="14" rx="2" fill="${color}"><title>${md}: ${fmt(v)} saat hilang, ${fmt(full)} lengkap${r.n_seeds > 1 ? ` (rata-rata ${r.n_seeds} seed)` : ""}</title></rect>`;
+      b += `<line x1="${x(full)}" x2="${x(full)}" y1="${yy - 2}" y2="${yy + 16}" stroke="var(--ink)" stroke-width="2"/>`;
+      b += `<text x="${W - R + 8}" y="${yy + 11}" class="ink">${fmt(v)}</text>`;
+    });
+  });
+  $("c-robust").innerHTML = svg(W, H, "Dice rata-rata saat modalitas hilang per model, baseline vs adaptive", b);
+}
+
+function chartDecay() {
+  const W = 520, L = 36, R = 16, T = 10, B = 26, H = 240, ks = [4, 3, 2, 1];
+  const x = k => L + (4 - k) / 3 * (W - L - R), y = v => T + (1 - v) * (H - T - B);
+  let b = [0, .25, .5, .75, 1].map(t => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`).join("");
+  b += ks.map(k => `<text x="${x(k)}" y="${H - 6}" text-anchor="middle">${k} modalitas</text>`).join("");
+  D.runs.forEach(r => {
+    const pts = ks.map(k => [k, mean(r.results.filter(s => s.n_mods === k).map(s => mean(KEY.map(g => s.dice[g]))))]);
+    const c = MODEL_COLOR[r.model] ?? "var(--ink)", da = MODES.find(([md]) => md === r.mode)?.[2], dash = da ? `stroke-dasharray="${da}"` : "";
+    b += `<polyline fill="none" stroke="${c}" stroke-width="2" ${dash} points="${pts.map(([k, v]) => `${x(k)},${y(v)}`).join(" ")}"/>`;
+    b += pts.map(([k, v]) => `<circle cx="${x(k)}" cy="${y(v)}" r="3.5" fill="${c}"><title>${MODEL_NAME[r.model]} ${r.mode}, ${k} modalitas: ${fmt(v)}</title></circle>`).join("");
+  });
+  $("c-decay").innerHTML = svg(W, H, "Dice rata-rata menurut jumlah modalitas tersedia", b);
+  $("decay-legend").innerHTML = models().map(m => `<span><i class="sw line" style="border-color:${MODEL_COLOR[m]}"></i>${MODEL_NAME[m] ?? m}</span>`).join("") +
+    MODES.map(([md, , da]) => `<span><svg width="18" height="8" style="display:inline;width:18px;margin-right:6px"><line x1="0" x2="18" y1="4" y2="4" stroke="var(--muted)" stroke-width="2" ${da ? `stroke-dasharray="${da}"` : ""}/></svg>${md}</span>`).join("");
+}
+
+function chartScenarios() {
+  const ms = modesOf(S.model);
+  $("c-scen").innerHTML = KEY.map(g => {
+    const W = 320, L = 96, R = 12, T = 22, rowH = 24, H = T + SCEN.length * rowH + 20;
+    const x = v => L + v * (W - L - R);
+    let b = `<text x="0" y="14" class="ink" style="font-weight:600">${g}</text>` + xAxis(x, T - 4, H - 20, [0, .5, 1]);
+    SCEN.forEach(([sub, name], i) => {
+      const y = T + i * rowH + rowH / 2 - 4, vs = ms.map(([md, c]) => [md, c, dice(run(S.model, md), sub, g)]).filter(v => !bad(v[2]));
+      b += `<text x="0" y="${y + 4}">${name}</text>`;
+      if (vs.length > 1) { const xs = vs.map(v => x(v[2])); b += `<line x1="${Math.min(...xs)}" x2="${Math.max(...xs)}" y1="${y}" y2="${y}" stroke="var(--muted)" stroke-width="2" opacity=".3"/>`; }
+      b += vs.map(([md, c, v]) => `<circle cx="${x(v)}" cy="${y}" r="5" fill="${c}" opacity=".9"><title>${md} ${fmt(v)}</title></circle>`).join("");
+    });
+    return svg(W, H, `Dice ${g} per skenario dan mode training`, b);
+  }).join("");
+}
+
+function chartCritical() {
+  const r = run(S.model, "baseline"), regs = [["NCR", "--ncr"], ["ED", "--ed"], ["ET", "--et"], ["WT", "--wt"]];
+  if (!r) { $("c-crit").innerHTML = `<p class="err">Run baseline untuk model ini belum ada.</p>`; return; }
+  const W = 900, L = 90, R = 60, T = 4, bh = 9, grp = regs.length * (bh + 3) + 16, H = T + MODS.length * grp + 22;
+  const x = v => L + Math.max(0, Math.min(100, v)) / 100 * (W - L - R);
+  let b = xAxis(x, T, H - 22, [0, 25, 50, 75, 100], "%");
+  MODS.forEach((m, i) => {
+    const y = T + i * grp + 6;
+    b += `<text x="0" y="${y + grp / 2 - 4}" class="ink">tanpa ${m}</text>`;
+    regs.forEach(([g, c], j) => {
+      const v = drop(r, MODS.filter(z => z !== m).join("+"), g), yy = y + j * (bh + 3);
+      b += `<rect x="${L}" y="${yy}" width="${x(v) - L}" height="${bh}" rx="1.5" fill="var(${c})"><title>tanpa ${m}, ${g}: ${bad(v) ? "–" : v.toFixed(1) + "%"}</title></rect>`;
+      if (!bad(v)) b += `<text x="${x(v) + 5}" y="${yy + bh - 1}" style="font-size:10px">${v.toFixed(0)}%</text>`;
+    });
+  });
+  $("c-crit").innerHTML = svg(W, H, "Relative drop per region saat satu modalitas dihapus", b);
+}
+
+const imgCache = {};
+const loadImg = src => imgCache[src] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(src); i.src = src; });
+function rgb(c) { const x = document.createElement("canvas").getContext("2d"); x.fillStyle = c; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data.slice(0, 3)]; }
+async function draw(canvas, baseSrc, labelSrc) {
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  canvas.width = canvas.height = 240;
+  ctx.drawImage(await loadImg(baseSrc), 0, 0, 240, 240);
+  if (!labelSrc) return;
+  const t = document.createElement("canvas"); t.width = t.height = 240;
+  const tc = t.getContext("2d", { willReadFrequently: true }); tc.drawImage(await loadImg(labelSrc), 0, 0);
+  const L = tc.getImageData(0, 0, 240, 240).data, img = ctx.getImageData(0, 0, 240, 240), P = img.data;
+  const cols = [null, rgb(css("--ncr")), rgb(css("--ed")), rgb(css("--et"))];
+  for (let i = 0; i < P.length; i += 4) { const k = L[i]; if (k >= 1 && k <= 3) for (let c = 0; c < 3; c++) P[i + c] = P[i + c] * .4 + cols[k][c] * .6; }
+  ctx.putImageData(img, 0, 0);
+}
+function renderViewer() {
+  const pre = S.case, avail = MODS.filter(m => S.mods.has(m)), sub = avail.join("+");
+  $("f-mods").innerHTML = MODS.map(m => `<button type="button" data-m="${m}" aria-pressed="${S.mods.has(m)}">${m}</button>`).join("");
+  const base = `samples/${pre}/${avail.includes("t1c") ? "t1c" : avail[0]}.png`;
+  const caseDice = r => { const c = r?.results.find(x => x.subset === sub)?.per_case.find(p => p.prefix === pre); return c ? `Dice WT ${fmt(c.WT)}` : ""; };
+  const tiles = MODS.map(m => ({ cap: `<b>${m}</b>${S.mods.has(m) ? "" : " · hilang"}`, base: `samples/${pre}/${m}.png`, off: !S.mods.has(m) }));
+  tiles.push({ cap: "<b>Ground truth</b>", base, lab: `samples/${pre}/mask.png` });
+  for (const [md] of modesOf(S.model)) {
+    const r = run(S.model, md);
+    tiles.push({ cap: `<b>${md}</b> · ${caseDice(r)}`, base, lab: `vis/${S.model}__${md}/${pre}__${sub.replaceAll("+", "_")}.png` });
+  }
+  $("viewer").innerHTML = tiles.map((t, i) => `<figure class="${t.off ? "off" : ""}"><canvas id="cv${i}" role="img" aria-label="${esc(t.cap.replace(/<[^>]+>/g, ""))}"></canvas><figcaption>${t.cap}</figcaption></figure>`).join("");
+  tiles.forEach((t, i) => draw($("cv" + i), t.base, t.lab).catch(src => $("cv" + i).nextElementSibling.insertAdjacentHTML("beforeend", `<br><span class="err">File tidak ada: ${esc(src)}</span>`)));
+}
+
+function renderDetail() { chartScenarios(); chartCritical(); renderViewer(); }
+
+fetch("results.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(d => {
+  D = d; D.runs.forEach(r => RUN[r.model + "__" + r.mode] = r);
+  const r0 = D.runs[0].results[0];
+  $("meta").textContent = `${models().length} model · ${D.runs.length} run · ${D.subsets.length} kombinasi modalitas · ${r0.per_case.length} kasus test (${Object.keys(r0.per_category).join(", ")}) · modalitas yang hilang diisi nol`;
+  const best = D.runs.reduce((a, b) => avgMiss(b) > avgMiss(a) ? b : a);
+  const bb = run(best.model, "baseline");
+  $("finding").innerHTML = `Paling tahan: <b>${MODEL_NAME[best.model]} ${best.mode}</b>, rata-rata Dice ${fmt(avgMiss(best))} saat modalitas hilang` +
+    (bb && bb !== best ? ` (versi baseline-nya ${fmt(avgMiss(bb))}).` : ".");
+  S.model = best.model; S.case = D.samples[0].prefix;
+  $("f-model").innerHTML = models().map(m => `<option value="${m}">${MODEL_NAME[m] ?? m}</option>`).join("");
+  $("f-model").value = S.model;
+  $("f-model").onchange = e => { S.model = e.target.value; renderDetail(); };
+  $("f-case").innerHTML = D.samples.map(s => `<option value="${esc(s.prefix)}">${esc(s.prefix)} (${esc(s.category)})</option>`).join("");
+  $("f-case").onchange = e => { S.case = e.target.value; renderViewer(); };
+  $("f-mods").onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (!S.mods.has(b.dataset.m)) S.mods.add(b.dataset.m); else if (S.mods.size > 1) S.mods.delete(b.dataset.m);
+    renderViewer();
+  };
+  document.querySelectorAll(".mode-legend").forEach(el => el.innerHTML = MODES.filter(([md]) => D.runs.some(r => r.mode === md)).map(([md, c]) => `<span><i class="sw" style="background:${c}"></i>${md}</span>`).join(""));
+  chartRobust(); chartDecay(); renderDetail();
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderViewer);
+}).catch(e => { $("meta").innerHTML = `<span class="err">Gagal memuat results.json (${esc(e.message)}). Jalankan python -m http.server di folder web, jangan buka lewat file://.</span>`; });
+</script>

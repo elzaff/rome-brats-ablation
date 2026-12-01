@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BraTS 3D Ablation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,300&display=swap">
+<style>
+/* Direction: ~/.claude/design/intercom.md (warm cream editorial). Dials ENERGY 2 / RHYTHM 2 / MOTION 1.
+   Violet = the one highlighted mark per view. Mask colours follow the BraTS/Topik convention (NCR blue, ED yellow, ET red).
+   Inactive tabs and small labels use graphite, not #888: #888 on cream is 3.4:1 and fails WCAG AA for 12-14px text. */
+:root {
+  --violet: #0007cb; --white: #ffffff; --canvas: #faf9f6; --linen: #f1eee9; --stone: #d3cec6;
+  --hairline: #dedbd6; --ink: #111111; --iron: #414141; --graphite: #585858;
+  --ncr: #2f62e0; --ed: #e0a800; --et: #d8342b;
+  --sans: 'Saans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --mono: 'SaansMono', 'JetBrains Mono', ui-monospace, monospace;
+  --serif: 'Serrif', 'Source Serif 4', Georgia, serif;
+}
+* { box-sizing: border-box }
+html { background: var(--canvas); scroll-behavior: smooth }
+body { margin: 0; background: var(--canvas); color: var(--ink); font: 400 16px/1.5 var(--sans); letter-spacing: -0.16px; font-feature-settings: "ss01" }
+.wrap { max-width: 1200px; margin: 0 auto; padding-inline: 48px }
+@media (max-width: 720px) { .wrap { padding-inline: 16px } }
+.label { font: 400 12px/1.4 var(--mono); letter-spacing: 1.2px; text-transform: uppercase; color: var(--graphite) }
+.topbar { display: flex; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; padding-block: 20px }
+.hero { padding-block: 56px 40px; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 48px; align-items: end }
+@media (max-width: 900px) { .hero { grid-template-columns: 1fr; gap: 24px; padding-block: 32px } }
+h1 { font-weight: 300; font-size: clamp(40px, 6.4vw, 80px); line-height: .95; letter-spacing: -0.03em; margin: 0 }
+h2 { font-weight: 300; font-size: clamp(28px, 3.6vw, 40px); line-height: 1.15; letter-spacing: -1.2px; margin: 0 }
+h3 { font-weight: 300; font-size: 24px; line-height: 1.3; letter-spacing: -0.48px; margin: 0 0 8px }
+h4 { font-weight: 400; font-size: 16px; margin: 0 0 4px }
+p { margin: 0 0 12px }
+.lede, .prose { font: 300 16px/1.5 var(--serif); letter-spacing: -0.01em; color: var(--iron) }
+.lede { max-width: 420px; margin: 0 }
+.prose { max-width: 680px }
+.muted { color: var(--graphite) }
+.small { font-size: 14px }
+a { color: var(--violet); text-underline-offset: 3px }
+a:focus-visible, .tab:focus-visible, summary:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; border-radius: 4px }
+code { font: 400 13px var(--mono); background: var(--linen); padding: 1px 4px; border-radius: 4px }
+
+.toc { display: flex; flex-wrap: wrap; gap: 4px 20px; padding-block: 0 48px; margin: 0; list-style: none; counter-reset: toc }
+.toc a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; font-size: 14px; border-bottom: 1px solid transparent }
+.toc a:hover { border-bottom-color: var(--ink) }
+.toc li { counter-increment: toc }
+.toc li::before { content: counter(toc, decimal-leading-zero) " "; font: 400 12px var(--mono); color: var(--graphite); margin-right: 6px }
+
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--hairline); border: 1px solid var(--hairline); border-radius: 4px; overflow: hidden }
+@media (max-width: 900px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+.stat { background: var(--white); padding: 24px; display: grid; gap: 8px; align-content: start }
+.stat b { font-weight: 300; font-size: 40px; line-height: 1; letter-spacing: -1.2px }
+.stat span:last-child { color: var(--graphite); font-size: 14px; line-height: 1.4 }
+
+section { padding-block: 88px; scroll-margin-top: 64px }
+section.warm { background: var(--linen) }
+.sec-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 16px 48px; align-items: end; margin-bottom: 40px }
+@media (max-width: 900px) { .sec-head { grid-template-columns: 1fr; margin-bottom: 28px } }
+.sec-head .label { grid-column: 1 / -1 }
+.sec-head .prose { margin: 0 }
+.sub { margin-top: 56px }
+.sub:first-of-type { margin-top: 0 }
+
+.filters { position: sticky; top: 0; z-index: 5; background: var(--canvas); border-bottom: 1px solid var(--hairline) }
+.filters .wrap { display: flex; flex-wrap: wrap; gap: 0 32px; align-items: center }
+.tabs { display: flex; gap: 0 20px; flex-wrap: wrap; align-items: center }
+.tab { appearance: none; background: none; border: 0; border-bottom: 2px solid transparent; min-height: 44px; padding: 0; font: 400 14px/1.4 var(--sans); color: var(--graphite); cursor: pointer }
+.tab[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink) }
+.tab:hover { color: var(--ink) }
+
+.card { background: var(--white); border: 1px solid var(--hairline); border-radius: 4px; padding: 24px; min-width: 0 }
+@media (max-width: 600px) { .card { padding: 16px } }
+.scroll { overflow-x: auto }
+table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums }
+caption { text-align: left; padding: 0 10px 12px; color: var(--graphite); font-size: 14px }
+th { font: 400 12px/1.4 var(--mono); letter-spacing: 1.2px; text-transform: uppercase; color: var(--graphite); text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--hairline); white-space: nowrap }
+td { padding: 8px 10px; border-bottom: 1px solid var(--hairline); white-space: nowrap }
+td.num, th.num { text-align: right }
+tr:last-child td { border-bottom: 0 }
+.cell { text-align: center; padding: 6px 4px; border: 2px solid var(--white); border-radius: 4px; min-width: 64px }
+.cell small { display: block; font-size: 12px; color: var(--ink) }
+.win { color: var(--violet); box-shadow: inset 0 -2px 0 var(--violet) }
+
+/* Identity motif: the 4-square modality glyph (T1n, T1c, T2w, T2f), filled = available. */
+.mods { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: 8px }
+.mods i { width: 9px; height: 9px; border-radius: 2px; border: 1px solid var(--ink); display: inline-block }
+.mods i.on { background: var(--ink) }
+.mods i.hl { background: var(--violet); border-color: var(--violet) }
+
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px }
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px }
+.grid5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px }
+@media (max-width: 1000px) { .grid4, .grid5 { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+@media (max-width: 600px) { .grid2, .grid4, .grid5 { grid-template-columns: 1fr } }
+.stack { display: grid; gap: 16px }
+
+/* MRI tiles */
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px }
+@media (max-width: 700px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+.tile { margin: 0; display: grid; gap: 6px; align-content: start }
+.tile canvas { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; background: #000; border-radius: 4px; display: block }
+.tile figcaption { font-size: 14px; line-height: 1.35 }
+.tile figcaption .label { display: block }
+.tile.off canvas { opacity: .18 }
+.row-title { margin: 24px 0 10px }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 14px; color: var(--iron); margin-bottom: 12px; align-items: center }
+.key { display: inline-flex; align-items: center; gap: 6px }
+.sw { width: 10px; height: 10px; border-radius: 50% }
+.sq { width: 12px; height: 12px; border-radius: 2px }
+.ramp { display: inline-flex; gap: 2px; align-items: center }
+.ramp i { width: 22px; height: 10px; border-radius: 2px; display: inline-block }
+details { margin-top: 16px }
+summary { display: inline-flex; align-items: center; min-height: 44px; font: 400 12px/1.4 var(--mono); letter-spacing: 1.2px; text-transform: uppercase; color: var(--graphite); cursor: pointer }
+svg { display: block }
+svg text { font-family: var(--sans); font-variant-numeric: tabular-nums }
+
+.formula { font: 300 20px/1.4 var(--serif); padding: 16px 20px; background: var(--linen); border-radius: 4px; margin: 8px 0 12px; overflow-x: auto }
+.defs { display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; margin: 0; font-size: 15px }
+.defs dt { font-weight: 400; display: flex; align-items: center; gap: 8px; white-space: nowrap }
+.defs dd { margin: 0; color: var(--iron) }
+
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 }
+.timeline li { display: grid; grid-template-columns: 96px minmax(0, 1fr) minmax(0, 1fr); gap: 8px 32px; padding: 24px 0; border-top: 1px solid var(--stone) }
+.timeline li:last-child { border-bottom: 1px solid var(--stone) }
+.timeline .yr { font-weight: 300; font-size: 32px; line-height: 1; letter-spacing: -0.64px }
+.timeline .yr span { display: block; margin-top: 6px }
+.timeline .use { font-size: 14px; color: var(--iron) }
+@media (max-width: 800px) { .timeline li { grid-template-columns: 72px minmax(0, 1fr) } .timeline .use { grid-column: 2 } }
+.timeline li.ref .yr { color: var(--violet) }
+
+.flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; border: 1px solid var(--hairline); border-radius: 4px; overflow: hidden; background: var(--hairline) }
+.flow li { background: var(--white); padding: 20px; display: grid; gap: 6px; align-content: start; margin-right: 1px }
+.flow li:last-child { margin-right: 0 }
+.flow b { font-weight: 300; font-size: 32px; letter-spacing: -0.64px; line-height: 1.1 }
+@media (max-width: 900px) { .flow { grid-template-columns: 1fr } .flow li { margin: 0 0 1px } }
+.modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px }
+@media (max-width: 900px) { .modes { grid-template-columns: 1fr } }
+.modes .card { display: grid; gap: 10px; align-content: start }
+.batch { display: flex; flex-wrap: wrap; gap: 8px; font: 400 12px var(--mono); color: var(--graphite) }
+
+.verdicts { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 0 }
+.verdicts li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; padding: 16px 0; border-top: 1px solid var(--hairline); font: 300 17px/1.45 var(--serif); color: var(--iron) }
+.verdicts li b { font: 400 14px var(--mono); letter-spacing: 1.2px; color: var(--ink) }
+.verdicts em { font-style: normal; color: var(--violet) }
+
+#tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--white); font-size: 13px; line-height: 1.4; padding: 8px 10px; border-radius: 4px; opacity: 0; transition: opacity .1s; z-index: 10; max-width: 280px }
+.status { padding: 16px 20px; background: var(--linen); border-radius: 4px; color: var(--iron); font-size: 15px }
+.note { font-size: 14px; color: var(--graphite); margin: 12px 0 0 }
+ul.list { margin: 0; padding-left: 18px; font: 300 16px/1.5 var(--serif); color: var(--iron); display: grid; gap: 8px; max-width: 760px }
+ol.refs { margin: 0; padding-left: 22px; display: grid; gap: 10px; font-size: 15px; max-width: 860px }
+footer { padding-block: 48px; color: var(--graphite); font-size: 14px }
+</style>
+</head>
+<body>
+<div class="wrap topbar">
+  <span class="label">KP Brain Imaging · Topik 1 · Missing modality · 3D</span>
+  <span class="label">BraTS 2023 · Modal A100 · 6 Okt 2026</span>
+</div>
+
+<header class="wrap hero">
+  <h1>Kalau satu sekuens MRI hilang, yang paling terasa adalah T1c.</h1>
+  <p class="lede">Laporan eksperimen segmentasi tumor otak 3D saat sebagian sekuens MRI tidak tersedia. Dibaca dari atas ke bawah: teori dasar, paper yang jadi inspirasi, apa yang kita kerjakan, contoh hasil, angka lengkap, modalitas yang paling berpengaruh, lalu posisi kita terhadap paper.</p>
+</header>
+
+<div class="wrap">
+  <div id="status" class="status" role="status">Memuat hasil eksperimen (results3d.json)...</div>
+  <div class="stats" id="stats" hidden></div>
+  <ol class="toc" aria-label="Daftar isi" style="margin-top:32px">
+    <li><a href="#teori">Dasar teori</a></li>
+    <li><a href="#inspirasi">Inspirasi</a></li>
+    <li><a href="#metode">Yang kita lakukan</a></li>
+    <li><a href="#contoh">Contoh hasil</a></li>
+    <li><a href="#hasil">Hasil lengkap</a></li>
+    <li><a href="#modalitas">Modalitas penting</a></li>
+    <li><a href="#model">Antar model</a></li>
+    <li><a href="#paper">Dibanding paper</a></li>
+    <li><a href="#catatan">Keterbatasan</a></li>
+    <li><a href="#rujukan">Rujukan</a></li>
+  </ol>
+</div>
+
+<!-- 01 THEORY -->
+<section id="teori" class="warm">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">01 · Dasar teori</span>
+      <h2>Empat sekuens MRI, tiga label tumor</h2>
+      <p class="prose">Satu pemeriksaan MRI otak di BraTS terdiri dari empat sekuens. Masing-masing menonjolkan jaringan yang berbeda, jadi dokter (dan model) memakai keempatnya bersamaan untuk menentukan batas tumor.</p>
+    </div>
+
+    <div class="sub">
+      <h3>Empat sekuens pada satu pasien</h3>
+      <p class="prose small muted" id="theory-src">Irisan aksial pasien glioma dari data uji, diambil di irisan dengan area tumor terbesar.</p>
+      <div class="tiles" id="theory-mods"></div>
+    </div>
+
+    <div class="sub grid2">
+      <div>
+        <h3>Label yang disegmentasi</h3>
+        <p class="prose">Setiap voxel diberi satu dari empat nilai: 0 latar, 1 NCR, 2 ED, 3 ET. Evaluasi BraTS juga memakai dua gabungan, TC dan WT.</p>
+        <dl class="defs">
+          <dt><span class="sq" style="background:var(--ncr)"></span>NCR</dt><dd>Necrotic core. Inti tumor yang jaringannya sudah mati; gelap di T1c.</dd>
+          <dt><span class="sq" style="background:var(--ed)"></span>ED</dt><dd>Edema. Bengkak di sekitar tumor; terang di T2w dan T2f.</dd>
+          <dt><span class="sq" style="background:var(--et)"></span>ET</dt><dd>Enhancing tumor. Bagian aktif yang menyerap kontras; terang di T1c.</dd>
+          <dt>TC</dt><dd>Tumor core = NCR + ET. Inti tumor tanpa bengkaknya.</dd>
+          <dt>WT</dt><dd>Whole tumor = NCR + ED + ET. Seluruh area abnormal.</dd>
+        </dl>
+      </div>
+      <figure class="tile" id="theory-gt" style="max-width:360px"></figure>
+    </div>
+
+    <div class="sub grid2">
+      <div>
+        <h3>Cara mengukur</h3>
+        <p class="prose">Dice mengukur seberapa besar prediksi (P) bertumpuk dengan label ahli (G). Nilai 1 berarti sama persis, 0 berarti tidak bertemu sama sekali.</p>
+        <div class="formula">Dice = 2 |P ∩ G| / (|P| + |G|)</div>
+        <p class="prose">Topik 1 meminta <i>relative drop</i>, yaitu berapa persen Dice turun saat modalitas hilang dibanding saat lengkap.</p>
+        <div class="formula">Drop = (Dice<sub>lengkap</sub> − Dice<sub>hilang</sub>) / Dice<sub>lengkap</sub> × 100%</div>
+      </div>
+      <div>
+        <h3>Kenapa sekuens bisa hilang</h3>
+        <ul class="list">
+          <li>Protokol pemindaian singkat sering melewatkan FLAIR (T2f).</li>
+          <li>Kontras tidak bisa diberikan ke semua pasien, misalnya karena alergi atau gangguan ginjal, sehingga T1c tidak ada.</li>
+          <li>Sekuens rusak karena gerakan pasien atau beda protokol antar rumah sakit.</li>
+        </ul>
+        <p class="prose" style="margin-top:12px">Model yang hanya pernah melihat empat sekuens lengkap biasanya gagal saat salah satunya kosong. Itu masalah yang diuji di sini.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 INSPIRATION -->
+<section id="inspirasi">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">02 · Inspirasi</span>
+      <h2>Satu dekade riset modalitas hilang</h2>
+      <p class="prose">Kerangka eksperimennya datang dari dokumen Topik 1 (baseline, model adaptif, knowledge distillation). Metode pembandingnya diambil dari enam paper berikut. Kolom kanan menjelaskan bagian mana yang kita pakai.</p>
+    </div>
+    <ol class="timeline">
+      <li><div class="yr">2016<span class="label">MICCAI</span></div>
+        <div><h4>HeMIS</h4><p class="prose small">Satu encoder per sekuens. Fitur dari sekuens yang ada digabung dengan rata-rata dan variansi, jadi jumlah input boleh berapa saja. Saat latih, sekuens dibuang acak.</p></div>
+        <div class="use">Kita: <b style="font-weight:400">HeMIS 3D</b>. Juga sumber ide <i>modality dropout</i> yang dipakai semua model adaptive.</div></li>
+      <li><div class="yr">2019<span class="label">MICCAI</span></div>
+        <div><h4>U-HVED</h4><p class="prose small">Pengembangan HeMIS dengan encoder variasional yang sekaligus merekonstruksi sekuens yang hilang.</p></div>
+        <div class="use">Tidak diimplementasi. Dipakai sebagai pasangan pembanding HeMIS karena paper IM-Fuse memuat U-HVED, bukan HeMIS.</div></li>
+      <li><div class="yr">2021<span class="label">ICCV</span></div>
+        <div><h4>RFNet</h4><p class="prose small">Region-aware fusion: bobot tiap sekuens dihitung terpisah untuk setiap region tumor, karena region berbeda bergantung pada sekuens berbeda.</p></div>
+        <div class="use">Kita: <b style="font-weight:400">RFNet 3D</b>, tanpa decoder tambahan.</div></li>
+      <li><div class="yr">2022<span class="label">MICCAI</span></div>
+        <div><h4>mmFormer</h4><p class="prose small">Transformer antar-sekuens di bagian terdalam jaringan. Sekuens yang hilang ditutup (mask) supaya tidak ikut diperhatikan.</p></div>
+        <div class="use">Kita: <b style="font-weight:400">mmFormer 3D</b>, tanpa transformer per sekuens dan decoder tambahan.</div></li>
+      <li><div class="yr">2023<span class="label">AAAI</span></div>
+        <div><h4>M3AE</h4><p class="prose small">Tahap 1: masked autoencoder, sekuens dan potongan volume ditutup acak lalu direkonstruksi. Tahap 2: self-distillation dari input lengkap ke input tidak lengkap.</p></div>
+        <div class="use">Kita: <b style="font-weight:400">M3AE 3D</b>, kedua tahap, tanpa "template" pengisi sekuens hilang.</div></li>
+      <li><div class="yr">2023<span class="label">CVPR</span></div>
+        <div><h4>ShaSpec</h4><p class="prose small">Memisahkan fitur yang dimiliki semua sekuens (shared) dari fitur khas tiap sekuens (specific). Slot yang hilang diisi fitur shared.</p></div>
+        <div class="use">Kita: <b style="font-weight:400">ShaSpec 3D</b>, dengan loss klasifikasi sekuens dan penyelarasan L1.</div></li>
+      <li class="ref"><div class="yr">2025<span class="label">MICCAI</span></div>
+        <div><h4>IM-Fuse</h4><p class="prose small">Blok fusi berbasis Mamba, ditambah benchmark ulang 8 metode di BraTS 2023 dengan protokol 15 kombinasi sekuens.</p></div>
+        <div class="use">Acuan protokol evaluasi dan sumber angka pembanding di bagian 08. Arsitektur Mamba-nya tidak diimplementasi.</div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 03 METHOD -->
+<section id="metode" class="warm">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">03 · Yang kita lakukan</span>
+      <h2>Dari 2.447 volume ke 120 angka per model</h2>
+      <p class="prose">Semua model memakai data, augmentasi, loss, dan evaluasi yang sama. Yang berbeda hanya arsitektur dan cara latihnya, jadi selisih hasil bisa dibaca sebagai selisih ide.</p>
+    </div>
+    <ol class="flow">
+      <li><span class="label">Data</span><b>2.447</b><span class="small muted">volume BraTS 2023 (GLI, MEN, MET) diunduh langsung ke Modal</span></li>
+      <li><span class="label">Split</span><b>270 / 56 / 61</b><span class="small muted">pasien latih, validasi, uji. Sama dengan studi 2D</span></li>
+      <li><span class="label">Praproses</span><b>96³</b><span class="small muted">crop ke otak, z-score per sekuens, potongan 96 voxel per sisi</span></li>
+      <li><span class="label">Latih</span><b>8 × 8.000</b><span class="small muted">model × iterasi di GPU A100</span></li>
+      <li><span class="label">Uji</span><b>15 × 5</b><span class="small muted">kombinasi sekuens × region (NCR, ED, ET, TC, WT)</span></li>
+    </ol>
+
+    <div class="sub">
+      <h3>Tiga cara melatih U-Net 3D (eksperimen inti Topik 1)</h3>
+      <div class="modes">
+        <div class="card"><span class="label">Baseline</span>
+          <div class="batch"><span><span class="mods"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>batch 1</span><span><span class="mods"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>batch 2</span></div>
+          <p class="prose small">Selalu dilatih dengan 4 sekuens lengkap. Saat diuji, sekuens yang hilang diisi nol. Ini upper bound sekaligus gambaran model biasa.</p></div>
+        <div class="card"><span class="label">Adaptive</span>
+          <div class="batch"><span><span class="mods"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>batch 1</span><span><span class="mods"><i class="on"></i><i></i><i class="on"></i><i></i></span>batch 2</span><span><span class="mods"><i class="on"></i><i class="on"></i><i></i><i class="on"></i></span>batch 3</span></div>
+          <p class="prose small">Modality dropout: 30% batch memakai 4 sekuens, sisanya kombinasi acak dari 15 kemungkinan. Model terbiasa dengan input tidak lengkap.</p></div>
+        <div class="card"><span class="label">Knowledge distillation</span>
+          <div class="batch"><span><span class="mods"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>guru</span><span><span class="mods"><i class="on"></i><i></i><i class="on"></i><i class="on"></i></span>murid</span></div>
+          <p class="prose small">Guru = baseline yang melihat 4 sekuens. Murid melihat input yang dibuang acak dan belajar meniru peta probabilitas guru (KL, suhu 2).</p></div>
+      </div>
+      <p class="note">Lima model dari paper (HeMIS, RFNet, mmFormer, ShaSpec, M3AE) semuanya dilatih dengan cara adaptive. Arsitekturnya adalah versi ringkas dari ide inti tiap paper, bukan kode resmi.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 04 EXAMPLES -->
+<section id="contoh">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">04 · Contoh hasil</span>
+      <h2>Apa yang dilihat model, dan apa yang ditebaknya</h2>
+      <p class="prose">Tiga pasien uji, satu per jenis tumor. Pasiennya dipilih karena Dice WT-nya di tengah (median) untuk U-Net adaptive, bukan yang paling bagus. Pilih skenario untuk melihat sekuens mana yang dikosongkan.</p>
+    </div>
+    <div class="tabs" id="ex-pat"></div>
+    <div class="tabs" id="ex-scen" style="margin-bottom:8px"></div>
+    <div id="ex-body"><div class="status">Memuat contoh (examples3d.json)...</div></div>
+  </div>
+</section>
+
+<!-- RESULTS (filtered) -->
+<div id="hasil-wrap">
+<nav class="filters" aria-label="Filter hasil">
+  <div class="wrap">
+    <span class="label">Filter hasil</span>
+    <div class="tabs" id="f-cat"></div>
+    <div class="tabs" id="f-reg"></div>
+  </div>
+</nav>
+
+<section id="hasil" class="warm">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">05 · Hasil lengkap</span>
+      <h2>Dice dan relative drop per skenario Topik 1</h2>
+      <p class="prose">Angka besar = Dice, angka kecil = relative drop terhadap baris acuan (4 sekuens). Sel makin pekat = Dice makin tinggi. Filter kategori di atas berlaku untuk bagian 05 sampai 07.</p>
+    </div>
+    <div class="tabs" id="t1-model" style="margin-bottom:12px"></div>
+    <div class="card scroll"><table id="t1"></table></div>
+
+    <div class="sub">
+      <h3>Semua 15 kombinasi, semua model</h3>
+      <div class="legend" id="heat-legend"></div>
+      <div class="card scroll"><table id="heat"></table></div>
+    </div>
+
+    <div class="sub">
+      <h3>Baseline vs adaptive: arsitektur sama, beda cara latih</h3>
+      <div class="card"><div id="dumb-ba"></div>
+        <details><summary>Lihat tabel</summary><div class="scroll" id="dumb-ba-t"></div></details></div>
+    </div>
+  </div>
+</section>
+
+<section id="modalitas">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">06 · Modalitas penting</span>
+      <h2>Sekuens mana yang paling berpengaruh</h2>
+      <p class="prose">Dilihat dari tiga sisi, dirata-rata di 7 model adaptive (baseline tidak ikut karena tidak pernah dilatih untuk input tidak lengkap): seberapa jatuh Dice saat sekuens itu dihapus, seberapa bagus kalau hanya sekuens itu yang ada, dan rata-rata selisih Dice ada vs tidak ada sekuens itu di 15 kombinasi.</p>
+    </div>
+    <ul class="verdicts" id="verdicts"></ul>
+    <div class="grid5" id="imp"></div>
+    <div class="card scroll" style="margin-top:16px"><table id="imp-t"></table></div>
+  </div>
+</section>
+
+<section id="model" class="warm">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">07 · Antar model</span>
+      <h2>Dice lengkap vs rata-rata 15 kombinasi</h2>
+      <p class="prose">Cincin = Dice dengan 4 sekuens, titik = rata-rata di 15 kombinasi. Garis pendek berarti model tahan terhadap sekuens hilang. Titik violet = rata-rata tertinggi.</p>
+    </div>
+    <p class="note" style="margin-bottom:16px"><b>M3AE resmi (30+30)</b> memakai kode asli penulis (<code>third_party/m3ae</code>, dijalankan lewat <code>m3ae_modal.py</code>): pretrain masked autoencoder 30 epoch, lalu fine-tune 30 epoch di potongan 128³. Split dan metriknya sama dengan 8 model lain. Hasilnya di bawah semua versi ringkas, paling jauh saat T1c hilang (ET rata-rata 7 kombinasi tanpa T1c sekitar 13 vs sekitar 28). Dugaan utama: kurang latihan. Fine-tune hanya melihat sekitar 8.100 potongan, versi ringkas sekitar 16.000, dan paper aslinya 600 + 300 epoch.</p>
+    <div class="card"><div id="dumb-m"></div>
+      <details><summary>Lihat tabel lengkap</summary><div class="scroll" id="models-t"></div></details></div>
+  </div>
+</section>
+</div>
+
+<!-- 08 PAPER -->
+<section id="paper">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">08 · Dibanding paper</span>
+      <h2>Posisi kita terhadap inspirasinya</h2>
+      <p class="prose">Angka paper diambil dari Tabel 1 IM-Fuse: delapan metode dilatih ulang di BraTS 2023 glioma (1.250 volume, potongan 128³, sekitar 1.000 epoch). Supaya adil, angka kita di sini hanya pasien glioma (18 pasien uji). Paper tidak melaporkan NCR dan ED.</p>
+    </div>
+    <div class="legend"><span class="key"><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="none" stroke="#585858" stroke-width="2"/></svg>Paper</span><span class="key"><span class="sw" style="background:var(--violet)"></span>Kita, pasien glioma</span><span class="muted">Dice %, rata-rata 15 kombinasi</span></div>
+    <div class="stack" id="paper-charts"></div>
+    <ul class="verdicts" id="paper-verdicts" style="margin-top:24px"></ul>
+    <div class="card scroll"><table id="paper-t"></table></div>
+    <div class="card scroll" style="margin-top:16px"><table id="setup-t"></table></div>
+    <p class="note">Ikon kolom sekuens tunggal di Tabel 1 paper hilang saat ekstraksi PDF. Urutan FLAIR, T1, T1c, T2 disimpulkan dari pola nilainya (T1c tertinggi untuk ET, FLAIR tertinggi untuk WT). Angka rata-rata dan 4 sekuens tidak terpengaruh.</p>
+  </div>
+</section>
+
+<section id="catatan" class="warm">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">09 · Keterbatasan dan biaya</span>
+      <h2>Yang perlu disebut di laporan</h2>
+    </div>
+    <div class="grid2">
+      <ul class="list">
+        <li>Topik 1 meminta model 2D. Eksperimen 3D ini pengembangan, perlu persetujuan pembimbing sebelum masuk laporan utama.</li>
+        <li>Satu seed, 8.000 iterasi, potongan 96³. Selisih antar arsitektur adaptive (1 sampai 2 poin Dice) masih di dalam noise. Yang kuat adalah adaptive vs baseline dan urutan pentingnya sekuens.</li>
+        <li>Model dari paper adalah adaptasi ide inti, bukan kode resmi. Di laporan, tulis "diadaptasi dari", bukan "implementasi". Pengecualiannya M3AE resmi, yang memakai kode penulis dengan 4 perubahan kecil (path data, path checkpoint, split, kompatibilitas Python 3.10) dan jadwal latih yang dipendekkan ke 30 + 30 epoch.</li>
+        <li>Paper memakai sekitar 875 pasien glioma untuk latih dan sekitar 1.000 epoch; kita 270 pasien campuran dan sekitar 59 epoch (8.000 iterasi × 2 potongan ÷ 270 pasien).</li>
+        <li>Pasien uji per jenis: glioma 18, meningioma 17, metastasis 26. Angka per jenis tumor masih kasar.</li>
+      </ul>
+      <div class="card scroll"><table id="cost"></table></div>
+    </div>
+  </div>
+</section>
+
+<section id="rujukan">
+  <div class="wrap">
+    <div class="sec-head"><span class="label">10 · Rujukan</span><h2>Paper yang dipakai</h2></div>
+    <ol class="refs">
+      <li>Pipoli dkk. IM-Fuse: A Mamba-based Fusion Block for Brain Tumor Segmentation with Incomplete Modalities. MICCAI 2025. <a href="https://papers.miccai.org/miccai-2025/0437-Paper0747.html">papers.miccai.org</a> · <a href="https://github.com/AImageLab-zip/MiMoSe">kode</a></li>
+      <li>Havaei dkk. HeMIS: Hetero-Modal Image Segmentation. MICCAI 2016. <a href="https://arxiv.org/abs/1607.05194">arXiv:1607.05194</a></li>
+      <li>Dorent dkk. Hetero-Modal Variational Encoder-Decoder for Joint Modality Completion and Segmentation. MICCAI 2019. <a href="https://arxiv.org/abs/1907.11150">arXiv:1907.11150</a></li>
+      <li>Ding dkk. RFNet: Region-aware Fusion Network for Incomplete Multi-modal Brain Tumor Segmentation. ICCV 2021. <a href="https://openaccess.thecvf.com/content/ICCV2021/html/Ding_RFNet_Region-Aware_Fusion_Network_for_Incomplete_Multi-Modal_Brain_Tumor_Segmentation_ICCV_2021_paper.html">openaccess.thecvf.com</a></li>
+      <li>Zhang dkk. mmFormer: Multimodal Medical Transformer for Incomplete Multimodal Learning of Brain Tumor Segmentation. MICCAI 2022. <a href="https://arxiv.org/abs/2206.02425">arXiv:2206.02425</a></li>
+      <li>Liu dkk. M3AE: Multimodal Representation Learning for Brain Tumor Segmentation with Missing Modalities. AAAI 2023. <a href="https://arxiv.org/abs/2303.05302">arXiv:2303.05302</a></li>
+      <li>Wang dkk. Multi-modal Learning with Missing Modality via Shared-Specific Feature Modelling. CVPR 2023. <a href="https://arxiv.org/abs/2307.14126">arXiv:2307.14126</a></li>
+      <li>Hinton dkk. Distilling the Knowledge in a Neural Network. 2015. <a href="https://arxiv.org/abs/1503.02531">arXiv:1503.02531</a></li>
+    </ol>
+  </div>
+</section>
+
+<footer class="wrap">Data: <code>results3d.json</code> dan <code>examples3d.json</code>, dihasilkan oleh <code>pipeline3d.py</code>; <code>m3ae_official__hemat30.json</code> oleh <code>m3ae_modal.py</code>.</footer>
+
+<div id="tip" role="tooltip"></div>
+
+<script>
+const MODS = ['t1n', 't1c', 't2w', 't2f'];
+const MOD_LABEL = { t1n: 'T1n', t1c: 'T1c', t2w: 'T2w', t2f: 'T2f' };
+const MOD_DESC = {
+  t1n: 'T1 tanpa kontras. Anatomi otak, batas tumor sering samar.',
+  t1c: 'T1 setelah kontras. ET menyala terang, NCR gelap di tengahnya.',
+  t2w: 'T2. Cairan dan edema tampak terang.',
+  t2f: 'T2-FLAIR. Sinyal cairan otak ditekan, edema paling menonjol.',
+};
+const FULL = 't1n+t1c+t2w+t2f';
+const REGIONS = ['WT', 'TC', 'ET', 'NCR', 'ED'];
+const CATS = [['ALL', 'Semua'], ['GLI', 'Glioma'], ['MEN', 'Meningioma'], ['MET', 'Metastasis']];
+const RUN_LABEL = {
+  unet3d__baseline: 'U-Net 3D · baseline', unet3d__adaptive: 'U-Net 3D · adaptive', unet3d__kd: 'U-Net 3D · KD',
+  hemis3d__adaptive: 'HeMIS 3D', rfnet3d__adaptive: 'RFNet 3D', mmformer3d__adaptive: 'mmFormer 3D',
+  shaspec3d__adaptive: 'ShaSpec 3D', m3ae__adaptive: 'M3AE 3D', m3ae_official__hemat30: 'M3AE resmi (30+30)',
+};
+const OFFICIAL = 'm3ae_official__hemat30'; // m3ae_modal.py, paper code; loaded from its own json
+const ORDER = Object.keys(RUN_LABEL);
+const ADAPTIVE = ORDER.filter(i => i !== 'unet3d__baseline' && i !== OFFICIAL);
+const SCEN = [
+  ['Acuan', FULL, '4 sekuens lengkap'],
+  ['Skenario 1', 't1n+t1c+t2w', 'T2f hilang'],
+  ['Skenario 2', 't1n+t2w+t2f', 'T1c hilang'],
+  ['Skenario 3', 't1n+t1c', 'T2w dan T2f hilang'],
+  ['Skenario 4', 't1n+t2f', 'T1c dan T2w hilang'],
+  ['Skenario 5', 't1n', 'hanya T1n'],
+];
+const EX_PATIENTS = [['BraTS-GLI-00542-000', 'Glioma'], ['BraTS-MEN-00231-000', 'Meningioma'], ['BraTS-MET-00230-000', 'Metastasis']];
+const EX_RUNS = ['unet3d__baseline', 'unet3d__adaptive', 'm3ae__adaptive'];
+const MASK_RGB = { 1: [47, 98, 224], 2: [224, 168, 0], 3: [216, 52, 43] };
+// IM-Fuse (MICCAI 2025) Table 1, BraTS2023 glioma, DSC %: [single [FLAIR, T1, T1c, T2], all 4, mean of 15].
+const PAPER = {
+  'U-HVED':   { ET: [[39.9, 21.5, 76.6, 40.1], 79.3, 59.8], TC: [[58.9, 47.1, 81.9, 61.7], 86.0, 73.7], WT: [[82.8, 71.2, 63.5, 80.1], 90.8, 83.5] },
+  'mmFormer': { ET: [[58.8, 54.7, 84.1, 58.3], 84.7, 73.6], TC: [[78.3, 73.6, 89.2, 74.5], 91.0, 84.7], WT: [[91.4, 82.8, 83.7, 88.5], 93.0, 90.0] },
+  'ShaSpec':  { ET: [[53.3, 49.1, 80.5, 52.4], 82.4, 69.2], TC: [[74.3, 71.5, 87.8, 72.6], 90.7, 82.8], WT: [[91.0, 79.9, 79.5, 86.9], 93.0, 88.8] },
+  'M3AE':     { ET: [[56.7, 56.0, 82.5, 58.8], 85.6, 73.2], TC: [[76.8, 75.9, 89.9, 77.9], 91.5, 85.1], WT: [[91.5, 81.7, 82.5, 88.5], 92.9, 89.6] },
+  'IM-Fuse':  { ET: [[59.5, 56.3, 83.5, 59.6], 85.8, 74.3], TC: [[78.8, 75.4, 90.5, 76.5], 91.5, 85.5], WT: [[91.8, 83.0, 83.7, 88.7], 93.3, 90.2] },
+};
+const PAPER_SINGLE_MAP = ['t2f', 't1n', 't1c', 't2w']; // FLAIR, T1, T1c, T2
+const PAIRS = [['hemis3d__adaptive', 'U-HVED'], ['mmformer3d__adaptive', 'mmFormer'], ['shaspec3d__adaptive', 'ShaSpec'], ['m3ae__adaptive', 'M3AE'], [OFFICIAL, 'M3AE'], [null, 'IM-Fuse']];
+const COST = [
+  ['brats3d-download', 'Unduh BraTS 3D (GLI, MEN, MET)', 0.1574],
+  ['brats3d-download', 'Unduh MEN part 1', 0.0284],
+  ['brats3d-ablation', 'Smoke test 1 (cache npz, crash hemis3d)', 1.2524],
+  ['brats3d-ablation', 'Smoke test 2 (macet, dihentikan)', 0.0027],
+  ['brats3d-ablation', 'Smoke test 3 (hemis3d dan KD)', 0.0560],
+  ['brats3d-ablation', 'Run penuh 8 model (96³, 8.000 iterasi)', 8.4200],
+  ['brats3d-m3ae', 'M3AE resmi: 3 smoke test (perbaikan Python 3.10, --val)', 2.1308],
+  ['brats3d-m3ae', 'M3AE resmi 30+30, terhenti di pretrain epoch 23', 2.5137],
+  ['brats3d-download', 'Unduh ulang data ke akun1gta5', 0.1914],
+  ['brats3d-m3ae', 'M3AE resmi: smoke test di akun1gta5', 1.6762],
+  ['brats3d-m3ae', 'M3AE resmi 30+30 (128³, 8.100 sampel fine-tune)', 11.3808],
+];
+const MONTH_TOTAL = 35.30; // endercreeper7590 18.89 + akun1gta5 16.41, as of 13 Oct 2026
+
+const state = { cat: 'ALL', region: 'WT', model: 'unet3d__adaptive', pat: EX_PATIENTS[0][0], scen: FULL };
+const RUNS = {};
+let EX = null;
+
+const $ = id => document.getElementById(id);
+const f2 = v => v == null ? '–' : v.toFixed(2);
+const f1 = v => v == null ? '–' : v.toFixed(1);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const mean = a => { const v = a.filter(x => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+const argmax = (keys, f) => keys.reduce((a, b) => (f(b) ?? -Infinity) > (f(a) ?? -Infinity) ? b : a);
+
+function dice(id, subset, region, cat = state.cat) {
+  const r = RUNS[id].by[subset];
+  const v = cat === 'ALL' ? r.dice[region] : r.per_category[cat] && r.per_category[cat][region];
+  return v == null || Number.isNaN(v) ? null : v;
+}
+function rel(id, subset, region, cat = state.cat) {
+  const full = dice(id, FULL, region, cat), x = dice(id, subset, region, cat);
+  return full && x != null ? (full - x) / full * 100 : null;
+}
+const avg15 = (id, region, cat = state.cat) => mean(RUNS[id].subsets.map(s => dice(id, s, region, cat)));
+const caseDice = (id, subset, prefix, region) => { const c = RUNS[id].by[subset].per_case.find(x => x.prefix === prefix); return c ? c[region] : null; };
+const without = m => MODS.filter(x => x !== m).join('+');
+// Sequential ramp: violet tint over linen, capped at 50% so a full heatmap stays a quiet wash; text stays ink.
+const shade = v => v == null ? 'var(--linen)' : `color-mix(in oklab, #0007cb ${Math.round(Math.max(0, Math.min(1, v)) * 50)}%, #f1eee9)`;
+const modsHTML = (s, hl) => `<span class="mods" aria-hidden="true">${MODS.map(m => `<i class="${m === hl ? 'hl' : s.split('+').includes(m) ? 'on' : ''}"></i>`).join('')}</span>`;
+const subLabel = s => s.split('+').map(m => MOD_LABEL[m]).join(' + ');
+
+const tip = $('tip');
+function showTip(e, html) {
+  tip.innerHTML = html; tip.style.opacity = 1;
+  const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8);
+  const y = e.clientY + 14 + tip.offsetHeight > innerHeight ? e.clientY - tip.offsetHeight - 10 : e.clientY + 14;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+const hideTip = () => { tip.style.opacity = 0; };
+
+function tabs(el, items, key, after, label) {
+  el.innerHTML = label ? `<span class="label">${label}</span>` : '';
+  for (const [val, text] of items) {
+    const b = document.createElement('button');
+    b.className = 'tab'; b.type = 'button'; b.textContent = text; b.setAttribute('aria-pressed', state[key] === val);
+    b.onclick = () => { state[key] = val; el.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-pressed', t === b)); after(); };
+    el.append(b);
+  }
+}
+
+/* ---------- charts ---------- */
+function dumbbell(el, rows, { aName, bName, max = 1, fmt = f2, labelW = 170 }) {
+  const W = Math.max(280, el.clientWidth), rowH = 36, top = 28, H = top + rows.length * rowH + 8;
+  const lw = W < 480 ? Math.min(labelW, 120) : labelW, x0 = lw, x1 = W - 44;
+  const X = v => x0 + (x1 - x0) * v / max;
+  let s = `<svg width="${W}" height="${H}" role="img" aria-label="${esc(bName)} dibanding ${esc(aName)}">`;
+  for (let t = 0; t <= 5; t++) {
+    const v = max * t / 5, x = X(v);
+    s += `<line x1="${x}" x2="${x}" y1="${top - 6}" y2="${H - 8}" stroke="#dedbd6"/><text x="${x}" y="${top - 12}" font-size="12" fill="#585858" text-anchor="middle">${max === 1 ? v.toFixed(1) : Math.round(v)}</text>`;
+  }
+  rows.forEach((r, i) => {
+    const y = top + i * rowH + rowH / 2;
+    s += `<g class="row" data-i="${i}"><rect x="0" y="${y - rowH / 2}" width="${W}" height="${rowH}" fill="transparent"/>`;
+    s += `<text x="0" y="${y + 5}" font-size="14" fill="${r.muted ? '#585858' : '#111'}">${esc(r.label)}</text>`;
+    if (r.a != null && r.b != null) s += `<line x1="${X(r.a)}" x2="${X(r.b)}" y1="${y}" y2="${y}" stroke="#d3cec6" stroke-width="2"/>`;
+    if (r.a != null) s += `<circle cx="${X(r.a)}" cy="${y}" r="5" fill="#ffffff" stroke="#585858" stroke-width="2"/>`;
+    if (r.b != null) s += `<circle cx="${X(r.b)}" cy="${y}" r="5.5" fill="${r.hi ? '#0007cb' : '#111111'}" stroke="#ffffff" stroke-width="2"/>`;
+    // Each value labelled on its own outer side, so a label never sits next to the other series' mark.
+    const lo = r.a != null && r.b != null ? Math.min(r.a, r.b) : null;
+    for (const [v, col] of [[r.a, '#585858'], [r.b, '#111111']]) {
+      if (v == null) continue;
+      const left = lo != null && v === lo && r.a !== r.b;
+      if (left && X(v) - 10 < x0 + 28) continue; // no room left of the axis start; tooltip + table carry it
+      s += `<text x="${X(v) + (left ? -10 : 10)}" y="${y + 4}" font-size="12" fill="${col}" text-anchor="${left ? 'end' : 'start'}">${fmt(v)}</text>`;
+    }
+    s += `</g>`;
+  });
+  el.innerHTML = s + '</svg>';
+  el.querySelectorAll('.row').forEach(g => {
+    const r = rows[+g.dataset.i];
+    g.onmousemove = e => showTip(e, `<b>${esc(r.label)}</b><br>${esc(aName)}: ${fmt(r.a)}<br>${esc(bName)}: ${fmt(r.b)}`);
+    g.onmouseleave = hideTip;
+  });
+}
+
+function hbars(el, title, items, note) {
+  const W = Math.max(200, el.clientWidth - 48), barH = 14, gap = 18, top = 8, lw = 44;
+  const max = Math.max(...items.map(d => d.v ?? 0), 1);
+  const best = items.reduce((a, b) => (b.v ?? -1) > (a.v ?? -1) ? b : a);
+  const H = top + items.length * (barH + gap);
+  let s = `<svg width="${W}" height="${H}" role="img" aria-label="${esc(title)}">`;
+  items.forEach((d, i) => {
+    const y = top + i * (barH + gap), w = Math.max(4, (W - lw - 60) * Math.max(0, d.v ?? 0) / max);
+    s += `<g class="bar" data-i="${i}"><rect x="0" y="${y - 6}" width="${W}" height="${barH + 12}" fill="transparent"/>`;
+    s += `<text x="0" y="${y + 11}" font-size="14" fill="#111">${d.label}</text>`;
+    s += `<path d="M${lw},${y}h${w - 4}a4,4 0 0 1 4,4v${barH - 8}a4,4 0 0 1 -4,4h${-(w - 4)}z" fill="${d === best ? '#0007cb' : '#585858'}"/>`;
+    s += `<text x="${lw + w + 8}" y="${y + 11}" font-size="12" fill="#414141">${f1(d.v)}%</text></g>`;
+  });
+  el.innerHTML = `<h3 style="margin-bottom:4px">${esc(title)}</h3><p class="small muted" style="margin-bottom:12px">${note}</p>` + s + '</svg>';
+  el.querySelectorAll('.bar').forEach(g => {
+    const d = items[+g.dataset.i];
+    g.onmousemove = e => showTip(e, `<b>Tanpa ${d.label}</b> · ${esc(title)}<br>Relative drop rata-rata: ${f1(d.v)}%`);
+    g.onmouseleave = hideTip;
+  });
+}
+
+function tableHTML(head, rows, numFrom = 1, caption = '') {
+  return `<table>${caption ? `<caption>${caption}</caption>` : ''}<thead><tr>${head.map((h, i) => `<th class="${i >= numFrom ? 'num' : ''}">${h}</th>`).join('')}</tr></thead><tbody>${
+    rows.map(r => `<tr>${r.map((c, i) => `<td class="${i >= numFrom ? 'num' : ''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+
+/* ---------- MRI tiles (examples3d.json) ---------- */
+const decoded = new Map();
+function img(o) {
+  if (!decoded.has(o.b64)) {
+    const bin = atob(o.b64), a = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+    decoded.set(o.b64, { h: o.shape[0], w: o.shape[1], a });
+  }
+  return decoded.get(o.b64);
+}
+function drawTile(canvas, base, mask) {
+  canvas.width = base.w; canvas.height = base.h;
+  const ctx = canvas.getContext('2d'), im = ctx.createImageData(base.w, base.h);
+  for (let i = 0; i < base.a.length; i++) {
+    let r = base.a[i], g = r, b = r;
+    const m = mask && mask.a[i];
+    if (m) { const c = MASK_RGB[m]; r = r * .35 + c[0] * .65; g = g * .35 + c[1] * .65; b = b * .35 + c[2] * .65; }
+    im.data.set([r, g, b, 255], i * 4);
+  }
+  ctx.putImageData(im, 0, 0);
+}
+function tile(caption, base, mask, off, alt) {
+  const fig = document.createElement('figure');
+  fig.className = 'tile' + (off ? ' off' : '');
+  const c = document.createElement('canvas');
+  c.setAttribute('role', 'img'); c.setAttribute('aria-label', alt);
+  drawTile(c, base, mask);
+  fig.append(c);
+  fig.insertAdjacentHTML('beforeend', `<figcaption>${caption}</figcaption>`);
+  return fig;
+}
+const maskLegend = '<div class="legend"><span class="key"><span class="sq" style="background:var(--ncr)"></span>NCR</span><span class="key"><span class="sq" style="background:var(--ed)"></span>ED</span><span class="key"><span class="sq" style="background:var(--et)"></span>ET</span></div>';
+
+function renderTheory() {
+  if (!EX) return;
+  const p = EX_PATIENTS[0][0], e = EX[p];
+  $('theory-src').textContent = `Irisan aksial pasien glioma ${p} dari data uji, diambil di irisan dengan area tumor terbesar.`;
+  const box = $('theory-mods'); box.innerHTML = '';
+  for (const m of MODS) box.append(tile(`<span class="label">${MOD_LABEL[m]}</span>${MOD_DESC[m]}`, img(e.mods[m]), null, false, `Irisan MRI ${MOD_LABEL[m]}`));
+  const gt = $('theory-gt'); gt.innerHTML = '';
+  const t = tile('<span class="label">Label ahli (ground truth)</span>Ditumpuk di atas T1n.', img(e.mods.t1n), img(e.gt), false, 'Label ahli NCR, ED, ET di atas T1n');
+  gt.append(...t.childNodes); gt.insertAdjacentHTML('beforeend', maskLegend);
+}
+
+function renderExamples() {
+  const body = $('ex-body');
+  if (!EX) { body.innerHTML = '<div class="status">Contoh belum tersedia. Jalankan <code>modal run pipeline3d.py::examples</code> lalu unduh <code>web/examples3d.json</code>.</div>'; return; }
+  const p = state.pat, s = state.scen, e = EX[p], have = s.split('+'), base = img(e.mods.t1n);
+  body.innerHTML = `<p class="row-title label">Input yang dilihat model</p><div class="tiles" id="ex-in"></div>
+    <p class="row-title label">Segmentasi (latar: T1n, satu-satunya sekuens yang ada di semua skenario)</p>${maskLegend}<div class="tiles" id="ex-out"></div>
+    <p class="note">Angka di bawah gambar adalah Dice untuk seluruh volume pasien ini, bukan hanya irisan yang ditampilkan.</p>`;
+  for (const m of MODS) {
+    const off = !have.includes(m);
+    $('ex-in').append(tile(`<span class="label">${MOD_LABEL[m]}${off ? ' · dikosongkan' : ''}</span>`, img(e.mods[m]), null, off, `${MOD_LABEL[m]}${off ? ', dikosongkan' : ''}`));
+  }
+  $('ex-out').append(tile('<span class="label">Label ahli</span>Acuan', base, img(e.gt), false, 'Label ahli'));
+  for (const r of EX_RUNS) {
+    const pr = e.pred[`${r}|${s}`];
+    const wt = caseDice(r, s, p, 'WT'), et = caseDice(r, s, p, 'ET');
+    $('ex-out').append(tile(`<span class="label">${RUN_LABEL[r]}</span>Dice WT ${f2(wt)} · ET ${f2(et)}`, base, pr ? img(pr) : null, false, `Prediksi ${RUN_LABEL[r]}`));
+  }
+}
+
+/* ---------- sections ---------- */
+function renderStats() {
+  const ba = 'unet3d__baseline', ad = 'unet3d__adaptive';
+  const cost = COST.reduce((s, c) => s + c[2], 0);
+  $('stats').innerHTML = [
+    ['Dice WT, 4 sekuens', dice(ad, FULL, 'WT', 'ALL').toFixed(2), 'U-Net 3D adaptive, 61 pasien uji'],
+    ['Hanya T1n, baseline', dice(ba, 't1n', 'WT', 'ALL').toFixed(2), `Naik ke ${dice(ad, 't1n', 'WT', 'ALL').toFixed(2)} dengan modality dropout`],
+    ['Tanpa T1c, ET turun', Math.round(mean(ADAPTIVE.map(i => rel(i, without('t1c'), 'ET', 'ALL')))) + '%', 'Rata-rata 7 model adaptive'],
+    ['Biaya Modal proyek 3D', '$' + cost.toFixed(2), `8 model ringkas + M3AE kode resmi. Dua workspace bulan ini $${MONTH_TOTAL.toFixed(2)}`],
+  ].map(([l, v, d]) => `<div class="stat"><span class="label">${l}</span><b>${v}</b><span>${d}</span></div>`).join('');
+  $('stats').hidden = false;
+}
+
+function renderT1() {
+  const id = state.model, R = ['WT', 'NCR', 'ED', 'ET'];
+  $('t1').innerHTML = `<caption>${RUN_LABEL[id]} · ${state.cat === 'ALL' ? 'semua pasien uji' : CATS.find(c => c[0] === state.cat)[1]}</caption><thead><tr><th>Skenario</th><th>Tersedia</th>${R.map(r => `<th style="text-align:center">${r}</th>`).join('')}</tr></thead><tbody>${
+    SCEN.map(([name, s, why]) => `<tr><td>${name}<br><span class="muted" style="font-size:12px">${why}</span></td><td>${modsHTML(s)}${subLabel(s)}</td>${
+      R.map(r => { const v = dice(id, s, r), d = rel(id, s, r);
+        return `<td><div class="cell" style="background:${shade(v)}">${f2(v)}<small>${s === FULL ? 'acuan' : f1(d) + '%'}</small></div></td>`; }).join('')}</tr>`).join('')}</tbody>`;
+}
+
+function renderHeat() {
+  const reg = state.region;
+  $('heat-legend').innerHTML = `<span>Dice ${reg}</span><span class="ramp" aria-hidden="true">${[0, .25, .5, .75, 1].map(v => `<i style="background:${shade(v)}"></i>`).join('')}</span><span class="muted">0 sampai 1</span>`;
+  const subs = RUNS[ORDER[0]].subsets;
+  $('heat').innerHTML = `<thead><tr><th>Sekuens tersedia</th>${ORDER.map(id => `<th style="text-align:center;white-space:normal;min-width:64px">${RUN_LABEL[id]}</th>`).join('')}</tr></thead><tbody>${
+    subs.map(s => `<tr><td>${modsHTML(s)}${subLabel(s)}</td>${ORDER.map(id => { const v = dice(id, s, reg);
+      return `<td class="cell" data-id="${id}" data-s="${s}" style="background:${shade(v)}">${f2(v)}</td>`; }).join('')}</tr>`).join('')}
+    <tr><td>Rata-rata 15</td>${ORDER.map(id => { const v = avg15(id, reg); return `<td class="cell" style="background:${shade(v)}">${f2(v)}</td>`; }).join('')}</tr></tbody>`;
+  $('heat').querySelectorAll('td[data-id]').forEach(td => {
+    td.onmousemove = e => showTip(e, `<b>${RUN_LABEL[td.dataset.id]}</b><br>${subLabel(td.dataset.s)}<br>Dice ${reg}: ${f2(dice(td.dataset.id, td.dataset.s, reg))} · drop ${f1(rel(td.dataset.id, td.dataset.s, reg))}%`);
+    td.onmouseleave = hideTip;
+  });
+}
+
+function renderBA() {
+  const reg = state.region, ba = 'unet3d__baseline', ad = 'unet3d__adaptive';
+  const rows = SCEN.map(([n, s, why]) => ({ label: `${n} · ${why}`, a: dice(ba, s, reg), b: dice(ad, s, reg), hi: true }));
+  $('dumb-ba').innerHTML = `<div class="legend"><span class="key"><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="none" stroke="#585858" stroke-width="2"/></svg>Baseline</span><span class="key"><span class="sw" style="background:var(--violet)"></span>Adaptive (modality dropout)</span><span class="muted">Dice ${reg}</span></div><div></div>`;
+  dumbbell($('dumb-ba').lastElementChild, rows, { aName: 'Baseline', bName: 'Adaptive', labelW: 230 });
+  $('dumb-ba-t').innerHTML = tableHTML(['Skenario', 'Baseline', 'Drop', 'Adaptive', 'Drop'],
+    SCEN.map(([n, s]) => [n + ' · ' + subLabel(s), f2(dice(ba, s, reg)), f1(rel(ba, s, reg)) + '%', f2(dice(ad, s, reg)), f1(rel(ad, s, reg)) + '%']));
+}
+
+function importance(m, reg) {
+  return {
+    drop: mean(ADAPTIVE.map(i => rel(i, without(m), reg))),
+    solo: mean(ADAPTIVE.map(i => dice(i, m, reg))),
+    delta: mean(ADAPTIVE.map(i => {
+      const subs = RUNS[i].subsets;
+      return mean(subs.filter(s => s.split('+').includes(m)).map(s => dice(i, s, reg))) - mean(subs.filter(s => !s.split('+').includes(m)).map(s => dice(i, s, reg)));
+    })),
+  };
+}
+
+function renderImp() {
+  const imp = Object.fromEntries(REGIONS.map(r => [r, Object.fromEntries(MODS.map(m => [m, importance(m, r)]))]));
+  const why = { WT: 'seluruh area tumor', TC: 'inti tumor', ET: 'bagian aktif', NCR: 'inti nekrotik', ED: 'edema' };
+  $('verdicts').innerHTML = REGIONS.map(r => {
+    const top = argmax(MODS, m => imp[r][m].delta), drop = argmax(MODS, m => imp[r][m].drop), solo = argmax(MODS, m => imp[r][m].solo);
+    const t = imp[r][top];
+    let s = `Untuk ${why[r]}, <em>${MOD_LABEL[top]}</em> paling berpengaruh secara keseluruhan: rata-rata Dice naik ${f2(t.delta)} setiap kali ${MOD_LABEL[top]} tersedia.`;
+    if (drop !== top) s += ` Tapi kalau dihapus dari set lengkap, yang paling menjatuhkan Dice justru ${MOD_LABEL[drop]} (turun ${f1(imp[r][drop].drop)}%, vs ${MOD_LABEL[top]} ${f1(t.drop)}%).`;
+    else s += ` Menghapusnya dari set lengkap menurunkan Dice ${f1(t.drop)}%.`;
+    s += ` Sendirian, sekuens terbaik adalah ${MOD_LABEL[solo]} (Dice ${f2(imp[r][solo].solo)}).`;
+    return `<li><b>${r}</b><span>${modsHTML(FULL, top)}${s}</span></li>`;
+  }).join('');
+  $('imp').innerHTML = REGIONS.map(() => '<div class="card"></div>').join('');
+  [...$('imp').children].forEach((el, k) => hbars(el, REGIONS[k], MODS.map(m => ({ label: MOD_LABEL[m], v: imp[REGIONS[k]][m].drop })), 'Drop saat sekuens dihapus'));
+  const rows = [];
+  for (const r of REGIONS) {
+    const top = argmax(MODS, m => imp[r][m].delta);
+    rows.push([r, ...MODS.map(m => { const v = imp[r][m]; return `<span class="${m === top ? 'win' : ''}">${f1(v.drop)}% · ${f2(v.solo)} · ${v.delta >= 0 ? '+' : ''}${f2(v.delta)}</span>`; })]);
+  }
+  $('imp-t').innerHTML = tableHTML(['Region', ...MODS.map(m => MOD_LABEL[m])], rows, 1,
+    'Per sel: drop saat dihapus · Dice kalau hanya sekuens ini · selisih Dice ada vs tidak ada (rata-rata 15 kombinasi). Garis violet = paling berpengaruh menurut selisih.');
+}
+
+function renderModels() {
+  const reg = state.region;
+  const av = Object.fromEntries(ORDER.map(id => [id, avg15(id, reg)]));
+  const best = argmax(ORDER, id => av[id]);
+  $('dumb-m').innerHTML = `<div class="legend"><span class="key"><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="none" stroke="#585858" stroke-width="2"/></svg>4 sekuens</span><span class="key"><span class="sw" style="background:var(--ink)"></span>Rata-rata 15 kombinasi</span><span class="key"><span class="sw" style="background:var(--violet)"></span>Rata-rata tertinggi</span><span class="muted">Dice ${reg}</span></div><div></div>`;
+  dumbbell($('dumb-m').lastElementChild, ORDER.map(id => ({ label: RUN_LABEL[id], a: dice(id, FULL, reg), b: av[id], hi: id === best, muted: id === 'unet3d__baseline' })), { aName: '4 sekuens', bName: 'Rata-rata 15' });
+  $('models-t').innerHTML = tableHTML(['Model', 'WT lengkap', 'TC lengkap', 'ET lengkap', 'WT rata²', 'TC rata²', 'ET rata²', 'Drop WT rata²', 'Terburuk (WT)', 'Detik/iterasi', 'Latih (jam)'],
+    ORDER.map(id => { const r = RUNS[id], worst = r.subsets.reduce((a, b) => dice(id, b, 'WT') < dice(id, a, 'WT') ? b : a);
+      return [RUN_LABEL[id], f2(dice(id, FULL, 'WT')), f2(dice(id, FULL, 'TC')), f2(dice(id, FULL, 'ET')), f2(avg15(id, 'WT')), f2(avg15(id, 'TC')), f2(avg15(id, 'ET')),
+        f1(mean(r.subsets.slice(1).map(s => rel(id, s, 'WT')))) + '%', `${subLabel(worst)} (${f2(dice(id, worst, 'WT'))})`, r.sec_per_it == null ? '–' : r.sec_per_it.toFixed(3), (r.train_sec / 3600).toFixed(2)]; }),
+    1, `Kategori: ${state.cat === 'ALL' ? 'semua pasien uji' : CATS.find(c => c[0] === state.cat)[1]}`);
+}
+
+function renderPaper() {
+  const R = ['ET', 'TC', 'WT'];
+  $('paper-charts').innerHTML = R.map(() => '<div class="card"></div>').join('');
+  [...$('paper-charts').children].forEach((el, k) => {
+    el.innerHTML = `<h3 style="margin-bottom:12px">${R[k]}</h3><div></div>`;
+    const rows = PAIRS.map(([id, p]) => ({ label: id ? `${RUN_LABEL[id].replace(' 3D', '')} / ${p}` : `${p} (acuan)`, a: PAPER[p][R[k]][2], b: id ? avg15(id, R[k], 'GLI') * 100 : null, hi: true, muted: !id }));
+    dumbbell(el.lastElementChild, rows, { aName: 'Paper', bName: 'Kita (glioma)', max: 100, fmt: f1, labelW: 200 });
+  });
+  const ours = PAIRS.filter(p => p[0] && p[0] !== OFFICIAL); // verdicts describe the lightweight runs only
+  const gap = (reg, col) => mean(ours.map(([id, p]) => (col === 'full' ? dice(id, FULL, reg, 'GLI') : avg15(id, reg, 'GLI')) * 100 - PAPER[p][reg][col === 'full' ? 1 : 2]));
+  const sgn = v => (v >= 0 ? '+' : '') + f1(v);
+  // Best single sequence per region, ours (glioma, mean over matched models) vs paper (mean over the same methods).
+  const bestSolo = reg => [argmax(MODS, m => mean(ours.map(([id]) => dice(id, m, reg, 'GLI')))),
+    PAPER_SINGLE_MAP[argmax([0, 1, 2, 3], j => mean(ours.map(([, p]) => PAPER[p][reg][0][j])))]];
+  const [etO, etP] = bestSolo('ET'), [wtO, wtP] = bestSolo('WT');
+  $('paper-verdicts').innerHTML = [
+    ['Lengkap', `Dengan 4 sekuens, WT kita setara paper (${sgn(gap('WT', 'full'))} poin), tetapi TC (${sgn(gap('TC', 'full'))}) dan ET (${sgn(gap('ET', 'full'))}) masih di bawah.`],
+    ['Hilang', `Rata-rata di 15 kombinasi, jaraknya melebar: WT ${sgn(gap('WT', 'avg'))}, TC ${sgn(gap('TC', 'avg'))}, ET ${sgn(gap('ET', 'avg'))} poin. Model kita jauh lebih singkat dilatih untuk kondisi tidak lengkap.`],
+    ['Pola', `Sekuens tunggal terbaik untuk ET: kita ${MOD_LABEL[etO]}, paper ${MOD_LABEL[etP]}. Untuk WT: kita ${MOD_LABEL[wtO]}, paper ${MOD_LABEL[wtP]}. ${etO === etP && wtO === wtP ? 'Urutannya sama, jadi kesimpulan tentang sekuens penting tidak bergantung pada lamanya latihan.' : 'Ada perbedaan urutan, perlu dicek ulang dengan latihan lebih lama.'}`],
+  ].map(([k, t]) => `<li><b>${k}</b><span>${t}</span></li>`).join('');
+  const rows = [];
+  for (const [id, p] of PAIRS) for (const reg of R)
+    rows.push([`${id ? RUN_LABEL[id] : 'tidak ada'} / ${p}`, reg,
+      `${id ? f1(dice(id, FULL, reg, 'GLI') * 100) : '–'} / ${f1(PAPER[p][reg][1])}`,
+      `${id ? f1(avg15(id, reg, 'GLI') * 100) : '–'} / ${f1(PAPER[p][reg][2])}`,
+      ...PAPER_SINGLE_MAP.map((m, j) => `${id ? f1(dice(id, m, reg, 'GLI') * 100) : '–'} / ${f1(PAPER[p][reg][0][j])}`)]);
+  $('paper-t').innerHTML = tableHTML(['Kita / paper', 'Region', '4 sekuens', 'Rata² 15', 'Hanya T2f', 'Hanya T1n', 'Hanya T1c', 'Hanya T2w'], rows, 2, 'Dice % pada pasien glioma. Format: kita / paper.');
+  $('setup-t').innerHTML = tableHTML(['Aspek', 'Kita', 'Paper IM-Fuse'], [
+    ['Data latih', '270 pasien (glioma, meningioma, metastasis)', 'sekitar 875 pasien glioma (70% dari 1.250)'],
+    ['Data uji', '61 pasien (18 glioma)', 'sekitar 250 pasien glioma (20%)'],
+    ['Potongan', '96³', '128³'],
+    ['Lama latih', '8.000 iterasi (sekitar 59 epoch)', 'sekitar 1.000 epoch'],
+    ['Pemilihan model', 'checkpoint akhir', 'terbaik di validasi'],
+    ['Kode', 'adaptasi ringkas', 'kode resmi tiap metode'],
+    ['GPU', 'A100-40GB', 'L40S 48GB'],
+  ], 99, 'Perbedaan setup');
+}
+
+function renderCost() {
+  const total = COST.reduce((s, c) => s + c[2], 0);
+  $('cost').innerHTML = tableHTML(['App', 'Keterangan', 'USD'], [
+    ...COST.map(([a, d, c]) => [a, d, '$' + c.toFixed(2)]),
+    ['', 'Total proyek 3D', '$' + total.toFixed(2)],
+    ['', 'Total 2 workspace bulan ini (termasuk paddy-seg)', '$' + MONTH_TOTAL.toFixed(2)],
+  ], 2, 'Tagihan Modal, workspace endercreeper7590 dan akun1gta5, per 13 Okt 2026');
+}
+
+const renderFiltered = () => { renderT1(); renderHeat(); renderBA(); renderImp(); renderModels(); };
+
+fetch('results3d.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => fetch(OFFICIAL + '.json')
+  .then(r => r.ok ? r.json() : null).catch(() => null).then(o => {
+    if (o) d.runs.push(o);
+    else { ORDER.splice(ORDER.indexOf(OFFICIAL), 1); PAIRS.splice(PAIRS.findIndex(p => p[0] === OFFICIAL), 1); } // page still works without it
+    return d;
+  })).then(d => {
+  if (!d.runs || !d.runs.length) { $('status').textContent = 'results3d.json ada, tetapi belum berisi run.'; return; }
+  for (const run of d.runs) RUNS[run.model + '__' + run.mode] = { ...run, by: Object.fromEntries(run.results.map(r => [r.subset, r])), subsets: run.results.map(r => r.subset) };
+  $('status').remove();
+  tabs($('f-cat'), CATS, 'cat', renderFiltered, 'Kategori');
+  tabs($('f-reg'), REGIONS.map(r => [r, r]), 'region', () => { renderHeat(); renderBA(); renderModels(); }, 'Region');
+  tabs($('t1-model'), ORDER.map(id => [id, RUN_LABEL[id]]), 'model', renderT1);
+  tabs($('ex-pat'), EX_PATIENTS, 'pat', renderExamples, 'Pasien');
+  tabs($('ex-scen'), SCEN.map(([n, s, why]) => [s, `${n}: ${why}`]), 'scen', renderExamples, 'Skenario');
+  renderStats(); renderFiltered(); renderPaper(); renderCost();
+  return fetch('examples3d.json').then(r => r.ok ? r.json() : null).catch(() => null).then(ex => { EX = ex; renderTheory(); renderExamples(); });
+}).catch(e => { $('status').textContent = `Gagal memuat results3d.json (${e.message}). Buka halaman lewat server: python -m http.server -d web`; });
+
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (Object.keys(RUNS).length) { renderFiltered(); renderPaper(); } }, 150); });
+</script>
+</body>
+</html>
