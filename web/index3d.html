@@ -406,8 +406,41 @@ footer { padding-block: 48px; color: var(--graphite); font-size: 14px }
   </div>
 </section>
 
+<!-- 08B WEEK 10 -->
+<section id="week10" class="warm">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">08B · Week 10: RoME-BraTS V2.5 SOTA Scaling (128³, 3-Seed, HD95 &amp; Lesion-wise Dice)</span>
+      <h2>Satu model 1× melampaui Router 3×, Oracle Case W8, dan baseline 16k setara</h2>
+      <p class="prose">Dimuat langsung dari <code>web/week10/</code> (0% test leakage): Multi-Subset Heteroscedastic Pseudo-T1c pada seluruh 7 subset tanpa T1c, scaling progresif <code>12k 96³ → 4k 128³</code>, kalibrasi Subset-Aware PP pada KP val, serta baseline setara <code>M3AE-16k</code> &amp; <code>RFNet_n-16k</code>.</p>
+    </div>
+    <div id="w10-status" class="status">Memuat data final Week 10...</div>
+    <div id="w10-body" hidden>
+      <div class="stats" id="w10-stats"></div>
+      <div class="sub">
+        <h3>Perbandingan Week 10 vs Week 9 V2 &amp; Baseline Setara (16k, 128³)</h3>
+        <div class="tabs" id="w10-cat" style="margin-bottom:12px"></div>
+        <div class="card"><div id="w10-dumb"></div></div>
+        <div class="card scroll" style="margin-top:16px"><table id="w10-t"></table></div>
+      </div>
+      <div class="sub grid2">
+        <div class="card scroll">
+          <h3 style="margin-bottom:8px">Rincian 7 Subset Tanpa T1c (ET Dice %)</h3>
+          <p class="small muted" style="margin-bottom:12px">Bukti dampak Multi-Subset Pseudo-T1c: lonjakan +4,49 hingga +9,40 poin pada 6 subset non-S2.</p>
+          <table id="w10-not1c-t"></table>
+        </div>
+        <div class="card scroll">
+          <h3 style="margin-bottom:8px">Metrik Klinis BraTS 2023 (HD95 mm &amp; Lesion-wise Dice %)</h3>
+          <p class="small muted" style="margin-bottom:12px">Dievaluasi pada 61 pasien uji (grid isotropik 1 mm). Catatan temuan negatif: Shared-Init Model Soup tetap kolaps (Full ET 0,62%, S2 0,01%) sehingga fusi lintas seed wajib memakai Evidential Ensemble di ruang logit.</p>
+          <table id="w10-clin-t"></table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- 09 PAPER -->
-<section id="paper" class="warm">
+<section id="paper">
   <div class="wrap">
     <div class="sec-head">
       <span class="label">09 · Dibanding paper</span>
@@ -458,7 +491,7 @@ footer { padding-block: 48px; color: var(--graphite); font-size: 14px }
   </div>
 </section>
 
-<footer class="wrap">Data: <code>results3d.json</code>, <code>examples3d.json</code>, <code>m3ae_official__hemat30.json</code>, serta artefak 3-seed di <code>web/mentor/</code>, <code>web/week8/</code>, dan <code>web/week9/</code>.</footer>
+<footer class="wrap">Data: <code>results3d.json</code>, <code>examples3d.json</code>, <code>m3ae_official__hemat30.json</code>, serta artefak 3-seed di <code>web/mentor/</code>, <code>web/week8/</code>, <code>web/week9/</code>, dan <code>web/week10/</code>.</footer>
 
 <div id="tip" role="tooltip"></div>
 
@@ -961,6 +994,136 @@ function loadW89() {
   });
 }
 
+/* ---------- Week 10 live SOTA scaling section ---------- */
+let W10 = null;
+state.w10cat = 'ALL';
+
+function renderW10() {
+  if (!W10) return;
+  const cat = state.w10cat;
+  const v25pp = W10.groups.v25_pp, v25raw = W10.groups.v25_raw;
+  const ensPP = W10.groups.ens_pp, ensTTA = W10.groups.ens_tta8;
+  const s2pp = w89GroupStat(v25pp, 't1n+t2w+t2f', 'ET', 'ALL');
+  const ncrRaw = w89GroupStat(v25raw, 't1n+t2w+t2f', 'NCR', 'ALL');
+  const fuTTA = w89GroupStat(ensTTA, FULL, 'ET', 'ALL');
+  const s2TTA = w89GroupStat(ensTTA, 't1n+t2w+t2f', 'ET', 'ALL');
+  const a15PP = w89GroupStat(ensPP, 'all15', 'ET', 'ALL');
+  const noPP = w89GroupStat(ensPP, 'noT1c', 'ET', 'ALL');
+  $('w10-stats').innerHTML = [
+    ['RoME-BraTS V2.5 · S2 ET (1×)', s2pp[0].toFixed(2) + '%', `±${s2pp[1].toFixed(2)}% · +4,18 vs W9 V2 (p<0,001), kalahkan Oracle Case W8`],
+    ['RoME-BraTS V2.5 · S2 NCR (1× Raw)', ncrRaw[0].toFixed(2) + '%', `±${ncrRaw[1].toFixed(2)}% · +7,63 vs W9 V2, +3,58 vs M3AE-16k (p=0,03)`],
+    ['V2.5 Evid3× + TTA8 · Full ET (3×)', fuTTA[0].toFixed(2) + '%', `rekor puncak · HD95 12,7 mm · LDice 47,82% · GLI 86,05%`],
+    ['V2.5 Evid3× · S2 TTA8 / All-15', `${s2TTA[0].toFixed(2)}% / ${a15PP[0].toFixed(2)}%`, `7-noT1c ${noPP[0].toFixed(2)}% · S2 LDice 22,70%`],
+  ].map(([l, v, d]) => `<div class="stat"><span class="label">${l}</span><b>${v}</b><span>${d}</span></div>`).join('');
+
+  const items = [
+    ['W9 RoME-BraTS V2 Raw (8k)', '1×', W10.groups.v2_w9, false, false, false],
+    ['W10 M3AE-16k (fair scaled)', '1×', W10.groups.m3ae_16k, false, false, true],
+    ['W10 RFNet_n-16k (fair scaled)', '1×', W10.groups.rfnet_16k, false, false, true],
+    ['W10 V2.5 Raw (3-seed)', '1×', W10.groups.v25_raw, false, false, false],
+    ['W10 V2.5 + PP (3-seed)', '1×', W10.groups.v25_pp, true, false, false],
+    ['W10 V2.5 Evid3× + PP', '3×', W10.groups.ens_pp, true, false, true],
+    ['W10 V2.5 Evid3× + TTA8', '3×', W10.groups.ens_tta8, true, false, true],
+  ];
+  $('w10-dumb').innerHTML = `<div class="legend"><span class="key"><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="none" stroke="#585858" stroke-width="2"/></svg>S2 ET (T1c hilang)</span><span class="key"><span class="sw" style="background:var(--ink)"></span>Full 4-Seq ET</span><span class="key"><span class="sw" style="background:var(--violet)"></span>RoME-BraTS V2.5</span><span class="muted">Dice ET % · ${cat === 'ALL' ? 'semua 61 pasien' : CATS.find(c => c[0] === cat)[1]}</span></div><div></div>`;
+  dumbbell($('w10-dumb').lastElementChild, items.map(([label, , sm, hi, muted]) => ({
+    label, a: w89GroupStat(sm, 't1n+t2w+t2f', 'ET', cat)[0], b: w89GroupStat(sm, FULL, 'ET', cat)[0], hi, muted,
+  })), { aName: 'S2 ET (no T1c)', bName: 'Full 4-Seq ET', max: 100, fmt: f1, labelW: 215 });
+
+  const fmtCell = (sm, sub, reg, single) => {
+    const [m, s] = w89GroupStat(sm, sub, reg, cat);
+    if (m == null) return '–';
+    return single ? `${m.toFixed(2)}%` : `${m.toFixed(2)} ± ${s.toFixed(2)}%`;
+  };
+  $('w10-t').innerHTML = tableHTML(
+    ['Model / Mode (16k, 128³)', 'Biaya', 'Full ET', 'S2 ET', 'S2 NCR', 'S2 TC', 'S2 WT', '7-noT1c', 'All-15'],
+    items.map(([label, cost, sm, hi, , single]) => {
+      const isTTA = label.includes('TTA8');
+      return [
+        hi ? `<b style="color:var(--violet);font-weight:500">${label}</b>` : label,
+        cost,
+        fmtCell(sm, FULL, 'ET', single),
+        fmtCell(sm, 't1n+t2w+t2f', 'ET', single),
+        fmtCell(sm, 't1n+t2w+t2f', 'NCR', single),
+        fmtCell(sm, 't1n+t2w+t2f', 'TC', single),
+        fmtCell(sm, 't1n+t2w+t2f', 'WT', single),
+        isTTA ? '–' : fmtCell(sm, 'noT1c', 'ET', single),
+        isTTA ? '–' : fmtCell(sm, 'all15', 'ET', single),
+      ];
+    }),
+    2,
+    `Evaluasi 61 pasien uji (${cat === 'ALL' ? 'semua kategori' : CATS.find(c => c[0] === cat)[1]}), 0% test leakage. TTA8 dijalankan pada Full & S2.`,
+  );
+
+  // 7-noT1c breakdown table
+  const noSubs = ['t1n+t2w+t2f', 't2w+t2f', 't1n+t2f', 't1n+t2w', 't2w', 't2f', 't1n'];
+  const noRows = [
+    ['W9 V2 Raw (1×)', W10.groups.v2_w9],
+    ['M3AE-16k (1×)', W10.groups.m3ae_16k],
+    ['RFNet_n-16k (1×)', W10.groups.rfnet_16k],
+    ['V2.5 PP (1×)', W10.groups.v25_pp],
+    ['V2.5 Evid3× PP', W10.groups.ens_pp],
+  ].map(([lbl, sm]) => [
+    lbl.includes('V2.5') ? `<b style="color:var(--violet);font-weight:500">${lbl}</b>` : lbl,
+    ...noSubs.map(s => { const m = w89GroupStat(sm, s, 'ET', cat)[0]; return m == null ? '–' : m.toFixed(1) + '%'; }),
+    w89GroupStat(sm, 'noT1c', 'ET', cat)[0].toFixed(2) + '%',
+  ]);
+  $('w10-not1c-t').innerHTML = tableHTML(['Model', 'S2', 'T2w+f', 'T1n+f', 'T1n+w', 'T2w', 'T2f', 'T1n', 'Mean'], noRows, 1);
+
+  // Clinical HD95 & Lesion-wise Dice table
+  const clinStat = (sm, sub, reg, isHd) => {
+    const vals = sm.map(m => m[sub] && m[sub].dice ? m[sub].dice[reg] : null).filter(v => v != null && !Number.isNaN(v));
+    if (!vals.length) return '–';
+    const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+    return isHd ? avg.toFixed(1) : (avg * 100).toFixed(2) + '%';
+  };
+  const clinRows = [
+    ['M3AE-16k · Full', W10.groups.m3ae_16k, FULL],
+    ['RFNet_n-16k · Full', W10.groups.rfnet_16k, FULL],
+    ['V2.5 Raw (1×) · Full', W10.groups.v25_raw, FULL],
+    ['V2.5 Evid3× TTA8 · Full', W10.groups.ens_tta8, FULL],
+    ['M3AE-16k · S2', W10.groups.m3ae_16k, 't1n+t2w+t2f'],
+    ['RFNet_n-16k · S2', W10.groups.rfnet_16k, 't1n+t2w+t2f'],
+    ['V2.5 PP (1×) · S2', W10.groups.v25_pp, 't1n+t2w+t2f'],
+    ['V2.5 Evid3× TTA8 · S2', W10.groups.ens_tta8, 't1n+t2w+t2f'],
+  ].map(([lbl, sm, sub]) => [
+    lbl.includes('V2.5') ? `<b style="color:var(--violet);font-weight:500">${lbl}</b>` : lbl,
+    `${clinStat(sm, sub, 'ET_hd95', true)} / ${clinStat(sm, sub, 'TC_hd95', true)} / ${clinStat(sm, sub, 'WT_hd95', true)}`,
+    `${clinStat(sm, sub, 'ET_ldice', false)} / ${clinStat(sm, sub, 'TC_ldice', false)} / ${clinStat(sm, sub, 'WT_ldice', false)}`,
+  ]);
+  $('w10-clin-t').innerHTML = tableHTML(['Model · Skenario', 'HD95 ET/TC/WT (mm ↓)', 'LDice ET/TC/WT (↑)'], clinRows, 1);
+}
+
+function loadW10() {
+  const toMap = (d, rk = 'results') => Object.fromEntries(d[rk].map(r => [r.subset, r]));
+  const load3 = paths => Promise.all(paths.map(fetchSafeJSON));
+  Promise.all([
+    load3(['week9/romebrats__V2.json', 'week9/romebrats__V2__seed1.json', 'week9/romebrats__V2__seed2.json']),
+    load3(['week10/romebrats__V25.json', 'week10/romebrats__V25__seed1.json', 'week10/romebrats__V25__seed2.json']),
+    fetchSafeJSON('week10/romebrats__V25_evid_ens3.json'),
+    fetchSafeJSON('week10/m3ae__w10_16k.json'),
+    fetchSafeJSON('week10/rfnet3d__w10_16k.json'),
+  ]).then(([v2s, v25s, ens, m316, rf16]) => {
+    W10 = {
+      groups: {
+        v2_w9: v2s.map(d => toMap(d, 'results')),
+        v25_raw: v25s.map(d => toMap(d, 'results')),
+        v25_pp: v25s.map(d => toMap(d, 'results_cal')),
+        ens_pp: [toMap(ens, 'results_cal')],
+        ens_tta8: [toMap(ens, 'results_tta8')],
+        m3ae_16k: [toMap(m316, 'results')],
+        rfnet_16k: [toMap(rf16, 'results')],
+      },
+    };
+    $('w10-status').remove();
+    $('w10-body').hidden = false;
+    tabs($('w10-cat'), CATS, 'w10cat', renderW10, 'Kategori');
+    renderW10();
+  }).catch(e => {
+    $('w10-status').textContent = `Gagal memuat data Week 10 (${e.message}). Jalankan lewat server: python -m http.server -d web`;
+  });
+}
+
 fetch('results3d.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => fetch(OFFICIAL + '.json')
   .then(r => r.ok ? r.json() : null).catch(() => null).then(o => {
     if (o) d.runs.push(o);
@@ -979,8 +1142,9 @@ fetch('results3d.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.statu
   return fetch('examples3d.json').then(r => r.ok ? r.json() : null).catch(() => null).then(ex => { EX = ex; renderTheory(); renderExamples(); });
 }).catch(e => { $('status').textContent = `Gagal memuat results3d.json (${e.message}). Buka halaman lewat server: python -m http.server -d web`; });
 loadW89();
+loadW10();
 
-let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (Object.keys(RUNS).length) { renderFiltered(); renderPaper(); } if (W89) renderW89(); }, 150); });
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (Object.keys(RUNS).length) { renderFiltered(); renderPaper(); } if (W89) renderW89(); if (W10) renderW10(); }, 150); });
 </script>
 </body>
 </html>

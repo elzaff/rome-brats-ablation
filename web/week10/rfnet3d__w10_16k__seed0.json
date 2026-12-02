@@ -1,0 +1,1 @@
+{"arch": "rfnet3d", "seed": 0, "s1_iters": 12000, "s2_iters": 4000, "n_params": 16614260, "train_sec": 5373.53684592247, "ckpt": "/out/ckpt/w10/rfnet3d__w10_16k__seed0.pt", "val_full_et": 0.7526690220984176, "val_s2_et": 0.4444314516620081, "val_s2_ncr": 0.31379870329474563}

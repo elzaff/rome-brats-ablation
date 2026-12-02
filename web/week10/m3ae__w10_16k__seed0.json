@@ -1,0 +1,1 @@
+{"arch": "m3ae", "seed": 0, "s1_iters": 12000, "s2_iters": 4000, "n_params": 16667928, "train_sec": 2529.9867310523987, "ckpt": "/out/ckpt/w10/m3ae__w10_16k__seed0.pt", "val_full_et": 0.7590401662370816, "val_s2_et": 0.43478510943991644, "val_s2_ncr": 0.2919847880814309}
