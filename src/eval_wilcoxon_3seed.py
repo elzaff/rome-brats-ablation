@@ -2,7 +2,8 @@
 
 Averages each patient's Dice across seeds first, then runs paired Wilcoxon
 signed-rank tests across the 61 test patients. Supports Week 7 mentor JSONs
-(web/mentor/), Week 8 JSONs (web/week8/), and Week 9 JSONs (web/week9/).
+(web/mentor/), Week 8 JSONs (web/week8/), Week 9 JSONs (web/week9/), and
+Week 10 JSONs (web/week10/).
 """
 from __future__ import annotations
 
@@ -146,7 +147,7 @@ def format_p(p: float) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dirs", nargs="+", default=["web/mentor", "web/week8", "web/week9"])
+    parser.add_argument("--dirs", nargs="+", default=["web/mentor", "web/week8", "web/week9", "web/week10"])
     parser.add_argument("--raw", action="store_true", help="Use uncalibrated 'results' instead of 'results_cal'")
     parser.add_argument(
         "--router-json",
@@ -191,6 +192,15 @@ def main() -> None:
         ("romebrats__V2", "m3ae__x_w2_kd_ds_ema_sf2", "Week 9 RoME-BraTS V2 vs M3AE Final+SF (W7)"),
         ("romebrats__V2", "rfnet3d__x_w2_kd_ds_ema_sf_n", "Week 9 RoME-BraTS V2 vs RFNet+wNCR (W8)"),
         ("romebrats__V2", "mednext3d__x_w2_kd_ds_ema_sf_n", "Week 9 RoME-BraTS V2 vs MedNeXt+wNCR (W8)"),
+        ("romebrats__V25", "romebrats__V2", "Week 10 RoME-BraTS V2.5 (3-seed) vs Week 9 V2 (3-seed)"),
+        ("romebrats__V25", "m3ae__x_w2_kd_ds_ema_sf2", "Week 10 RoME-BraTS V2.5 (3-seed) vs M3AE Final+SF (W7)"),
+        ("romebrats__V25", "rfnet3d__x_w2_kd_ds_ema_sf_n", "Week 10 RoME-BraTS V2.5 (3-seed) vs RFNet+wNCR (W8)"),
+        ("romebrats__V25", "m3ae__w10_16k", "Week 10 RoME-BraTS V2.5 (3-seed) vs M3AE-16k (Fair Scaled W10)"),
+        ("romebrats__V25", "rfnet3d__w10_16k", "Week 10 RoME-BraTS V2.5 (3-seed) vs RFNet_n-16k (Fair Scaled W10)"),
+        ("romebrats__V25_soup3", "romebrats__V2", "Week 10 V2.5 Model Soup (1x) vs Week 9 V2 (3-seed)"),
+        ("romebrats__V25_soup3", "m3ae__w10_16k", "Week 10 V2.5 Model Soup (1x) vs M3AE-16k (1x)"),
+        ("romebrats__V25_soup3", "rfnet3d__w10_16k", "Week 10 V2.5 Model Soup (1x) vs RFNet_n-16k (1x)"),
+        ("romebrats__V25_evid_ens3", "romebrats__V25_soup3", "Week 10 V2.5 Evid Ensemble (3x) vs V2.5 Model Soup (1x)"),
     ]
     print("\n=== Paired Per-Patient Wilcoxon (3-Seed Averaged Per Patient, [b]) ===")
     for a_name, b_name, label in pairs:
@@ -246,26 +256,41 @@ def main() -> None:
                 line += f" | vs M3AE: {diff:+5.2f} (+{w}/-{l}, p={format_p(pv)})"
             print(line)
 
-        if rome_runs is not None:
-            print("\n=== Paired Wilcoxon: Week 9 RoME-BraTS V2 (1x) vs Week 8 3-Model Routers (3x) ===")
-            _, v2_et, _ = patient_seed_mean(rome_runs, "t1n+t2w+t2f", "ET")
-            _, v2_ncr, _ = patient_seed_mean(rome_runs, "t1n+t2w+t2f", "NCR")
-            _, v2_full, _ = patient_seed_mean(rome_runs, "t1n+t1c+t2w+t2f", "ET")
-            _, v2_all, _ = patient_all15_mean(rome_runs, "ET")
+        for model_key, model_label in [
+            ("romebrats__V2", "Week 9 RoME-BraTS V2 (1x)"),
+            ("romebrats__V25", "Week 10 RoME-BraTS V2.5 (3-seed, 1x)"),
+            ("romebrats__V25_soup3", "Week 10 V2.5 Model Soup (1x)"),
+            ("romebrats__V25_evid_ens3", "Week 10 V2.5 Evid Ensemble (3x)"),
+        ]:
+            mruns = groups.get(model_key)
+            if mruns is None:
+                continue
+            print(f"\n=== Paired Wilcoxon: {model_label} vs Week 8 3-Model Routers (3x) ===")
+            _, v_et, _ = patient_seed_mean(mruns, "t1n+t2w+t2f", "ET")
+            _, v_ncr, _ = patient_seed_mean(mruns, "t1n+t2w+t2f", "NCR")
+            _, v_full, _ = patient_seed_mean(mruns, "t1n+t1c+t2w+t2f", "ET")
+            _, v_no, _ = patient_no_t1c_mean(mruns, "ET")
+            _, v_all, _ = patient_all15_mean(mruns, "ET")
             for sname in ("mma_lts_fusion", "evidential_qmf_simple", "spatial_s_router_5fold"):
                 if sname not in strat_runs:
                     continue
                 sruns = strat_runs[sname]
-                print(f"\n[RoME-BraTS V2 (1x) vs {sname} (3x)]")
+                print(f"\n[{model_label} vs {sname} (3x)]")
                 for title, va, (sub, met) in [
-                    ("S2 ET", v2_et, ("t1n+t2w+t2f", "ET")),
-                    ("S2 NCR", v2_ncr, ("t1n+t2w+t2f", "NCR")),
-                    ("Full ET", v2_full, ("t1n+t1c+t2w+t2f", "ET")),
-                    ("All-15 ET", v2_all, ("all15", "ET")),
+                    ("S2 ET", v_et, ("t1n+t2w+t2f", "ET")),
+                    ("S2 NCR", v_ncr, ("t1n+t2w+t2f", "NCR")),
+                    ("Full ET", v_full, ("t1n+t1c+t2w+t2f", "ET")),
+                    ("noT1c ET", v_no, ("noT1c", "ET")),
+                    ("All-15 ET", v_all, ("all15", "ET")),
                 ]:
-                    _, vb, _ = patient_all15_mean(sruns, met) if sub == "all15" else patient_seed_mean(sruns, sub, met)
+                    if sub == "all15":
+                        _, vb, _ = patient_all15_mean(sruns, met)
+                    elif sub == "noT1c":
+                        _, vb, _ = patient_no_t1c_mean(sruns, met)
+                    else:
+                        _, vb, _ = patient_seed_mean(sruns, sub, met)
                     w, l, t, diff, pv = paired_wilcoxon(va, vb)
-                    print(f"  {title:10s}: V2={np.nanmean(va)*100:5.2f}% vs Router={np.nanmean(vb)*100:5.2f}% | diff={diff:+5.2f} | +{w}/-{l}/={t} | p={format_p(pv)}")
+                    print(f"  {title:10s}: A={np.nanmean(va)*100:5.2f}% vs Router={np.nanmean(vb)*100:5.2f}% | diff={diff:+5.2f} | +{w}/-{l}/={t} | p={format_p(pv)}")
 
 
 if __name__ == "__main__":

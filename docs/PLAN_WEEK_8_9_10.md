@@ -35,10 +35,12 @@ Biaya aktual terukur dengan Successive Halving (`2k → 4k → 8k`): **~$11.96**
 
 ---
 
-## Week 10 — True SOTA Scaling (24k–32k iter, 128³), Post-Processing BraTS, & Final Benchmark 🔜 NEXT
-Detail spesifikasi: [`../weeks/week10_sota_scaling/README.md`](../weeks/week10_sota_scaling/README.md)  
-Target: S2 ET **50–55%+** (GLI S2 ET **58–65%+**, MEN **60%+**, MET **40%+**), 4-seq ET **77–80%+**.
+## Week 10 — `RoME-BraTS V2.5` Progressive Scaling (`96³ → 128³`), Multi-Subset Pseudo-T1c, & Final Clinical Benchmark ✅ DONE
+Laporan lengkap, Wilcoxon `[b]`, HD95, Lesion-wise Dice, & DOCX: [`../weeks/week10_sota_scaling/README.md`](../weeks/week10_sota_scaling/README.md) | [`Update_Topik1_Week10.docx`](../weeks/week10_sota_scaling/reports/Update_Topik1_Week10.docx)
 
-- [ ] **W10.1:** Scaling 3 seed `RoME-BraTS` (24k–32k iter, 128³ / 96³→128³ fine-tune, MAE pretrain `data/dataset_xd.csv` bersih) + baseline pembanding (`M3AE-32k`, `RFNet_n-32k`) di budget sama.
-- [ ] **W10.2:** Final inference pipeline (fit di `val`): shared-init 3-seed Model Soup (mode 1-model) & Evidential Voxel Router (mode puncak) + `MMA-LTS` + BraTS connected-component FP filter & hierarki `ET ⊆ TC ⊆ WT` + 8-flip TTA.
-- [ ] **W10.3:** Evaluasi lengkap 15 kombinasi (Dice, Relative Drop, Precision/Recall, HD95, Lesion-wise Dice), Wilcoxon `[b]`, benchmark jujur GLI-only vs literatur BraTS 2023 (M3AE/mmFormer/IM-Fuse/UniME/HK-Fuse), update `weeks/week10_sota_scaling/README.md` & `web/index3d.html`.
+- [x] **W10.1 (`src/pretrain_w10.py`):** Multi-Subset Heteroscedastic Pseudo-T1c (`10k`, 2.320 vol `dataset_xd`, `r=0.41–0.53` lintas 7 subset no-T1c) + Dual-Branch Shared-Init MAE (`6k`, 387 tensor) + val-guard Super-Teacher (`teacher_4seq_xd.pt` dipertahankan, `79.95%` val ET @`128³`).
+- [x] **W10.2 (`src/romebrats_w10.py`):** `RoME-BraTS V2.5` (`w_ET=1.5`, `w_NCR=2.0`, Multi-Subset Pseudo-T1c, MAE init) progresif `12k 96³ → 4k 128³` (3 seed; Kill-Gate Seed 0 `val_obj 41.05%` vs W9 `38.09%`, 3-seed `128³` `val_obj 43.82 ± 0.33%`) + fair scaled baselines `M3AE-16k` & `RFNet_n-16k`.
+- [x] **W10.3 (`src/eval_w10.py` + `src/eval_wilcoxon_3seed.py`):**
+  - **Mode `1×` (`V2.5 PP`, 3-seed):** **S2 ET `46.73 ± 0.23%`** (`+4.18 p<0.001` vs W9 V2; `+3.65 p=0.0041` vs W8 Evid Router `3×`; `+3.09 p=0.0107` vs `RFNet_n-16k`), **S2 NCR `35.12 ± 1.49%`** *(Raw `36.59%`, `+3.58 p=0.0298` vs `M3AE-16k`)*, **Full ET `76.47 ± 0.27%`** (`+2.23 p=0.0018` vs `M3AE-16k`), **7-noT1c `40.32 ± 0.41%`** (`+6.82 p<0.001` vs W9 V2), **All-15 `58.59 ± 0.29%`** (`+1.98 p=0.0026` vs `M3AE-16k`, `+1.67 p=0.0071` vs `RFNet_n-16k`).
+  - **Mode `3×` (`V2.5 Evid3× + TTA8`):** **Full ET `78.78%`** (HD95 `12.7 mm`, LDice `47.82%`), **S2 ET `47.15%`** (HD95 `33.7 mm`, LDice `22.70%`), **S2 TC `55.34%`**, **S2 WT `76.08%`**, **7-noT1c `40.99%`** *(PP)*, **All-15 `59.53%`** *(PP)*; GLI-only (`n=18`) Full WT `95.07%` / TC `90.23%` / ET `86.05%` / NCR `79.51%`, S2 ET `55.45%`.
+  - **Temuan negatif jujur:** Shared-Init MAE Model Soup tetap kolaps (`0.62%` Full, `0.01%` S2) akibat head/router acak per seed + 16k iter `lr=1e-3` + InstanceNorm; fusi lintas seed wajib di ruang logit (`Evidential Ensemble`).

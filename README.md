@@ -4,7 +4,7 @@ Penelitian dan implementasi segmentasi tumor otak 3D tahan-modalitas-hilang (*Mi
 
 ---
 
-## Ringkasan Progres (Week 1 – Week 9)
+## Ringkasan Progres (Week 1 – Week 10)
 
 Seluruh angka 3D di bawah diukur pada **61 pasien uji identik** (`18 GLI / 17 MEN / 26 MET`) dengan split tetap (`270 train / 56 val / 61 test`) dan **0% test leakage** (seluruh kalibrasi & bobot router di-fit hanya di `val`).
 
@@ -18,9 +18,11 @@ Seluruh angka 3D di bawah diukur pada **61 pasien uji identik** (`18 GLI / 17 ME
 | [Week 6](weeks/week06_schedule_free_cross_arch/README.md) | + **Schedule-Free AdamW** (3 arsitektur) | 8k iter | 1 | 40.7% / 41.2% | 27.6% / 27.1% | 71.9% / 71.6% | — | SF pulihkan NCR M3AE; metode menang atas kontrol+cal di 3 arch |
 | [Week 7](weeks/week07_3seed_validation/README.md) | Validasi 3-Seed (M3AE / UNet / RFNet) | 8k iter | 3 | 41.04% / 40.67% | 25.65% / 23.67% | 72.25% / 72.70% | 52.63% | 18 run 3-seed; catatan mentor `[a]` wNCR & `[b]` Wilcoxon |
 | [Week 8](weeks/week08_rfnet_wnrc_mednext_routers/README.md) | Fix `[a]` `RFNet_n` + `MedNeXt3D` (3s) | 8k iter | 3 | 40.57% / 38.30% | 27.23% / 22.01% | 72.73% / 71.13% | 52.90% | `[a]` NCR pulih `+3.56 pts (p<0.001)`; MedNeXt `+7.28 pts` |
-| [Week 8](weeks/week08_rfnet_wnrc_mednext_routers/README.md) | Zero-Leakage Routers (`M3AE+RFNet_n+MedNeXt`, 3×) | 8k iter | 3 | **43.11 ± 0.62%** | 27.43 ± 0.93% *(S-Router)* | 75.16 ± 0.41% *(Evid)* | **55.87 ± 0.52%** *(Evid)* | `+2.06` S2 ET, `+2.91` Full ET, `+3.23` All-15 (`p<0.001`) |
-| **[Week 9](weeks/week09_rome_brats/README.md)** | **`RoME-BraTS V2` (1 Model Tunggal, 1×)** | 8k iter | **3** | **42.94 ± 0.40%** | **28.96 ± 0.36%** | **75.47 ± 1.23%** | **54.97 ± 1.13%** | **Rekor Full ET, S2 NCR (`+5.10 p=0.0039` vs mma_lts), & GLI `49.44%`; setara 3-model router pada 1/3 cost** |
-| *Ceiling* | `oracle_case` / **`oracle_voxel`** | 8k iter | 3 | 45.04% / **55.92%** | 28.45% / **40.09%** | 75.91% / **82.02%** | 57.55% / **66.44%** | Bukti headroom +10.88 pts untuk scaling & routing per-voxel (Week 10) |
+| [Week 8](weeks/week08_rfnet_wnrc_mednext_routers/README.md) | Zero-Leakage Routers (`M3AE+RFNet_n+MedNeXt`, 3×) | 8k iter | 3 | 43.11 ± 0.62% | 27.43 ± 0.93% *(S-Router)* | 75.16 ± 0.41% *(Evid)* | 55.87 ± 0.52% *(Evid)* | `+2.06` S2 ET, `+2.91` Full ET, `+3.23` All-15 (`p<0.001`) |
+| [Week 9](weeks/week09_rome_brats/README.md) | `RoME-BraTS V2` (1 Model Tunggal, 1×) | 8k iter | 3 | 42.94 ± 0.40% | 28.96 ± 0.36% | 75.47 ± 1.23% | 54.97 ± 1.13% | Setara router 3-model W8 pada 1/3 biaya; rekor NCR `+5.10` vs mma_lts |
+| [Week 10](weeks/week10_sota_scaling/README.md) | Fair Scaled Baselines: `M3AE-16k` / `RFNet_n-16k` | 16k (`128³`) | 1 | 44.78% / 43.64% | 33.01% / 34.63% | 74.24% / 77.31% | 56.61% / 56.92% | Kontrol setara 12k `96³` + 4k `128³` |
+| **[Week 10](weeks/week10_sota_scaling/README.md)** | **`RoME-BraTS V2.5 + PP` (1 Model, 1×)** | **16k (`128³`)** | **3** | **46.73 ± 0.23%** | **35.12 ± 1.49%** *(Raw 36.59%)* | **76.47 ± 0.27%** | **58.59 ± 0.29%** | **Kalahkan W9 V2 (`+4.18 p<0.001`), W8 Router `3×` (`p≤0.004`), & `Oracle Case` W8 (`45.04%`) dalam 1× cost** |
+| **[Week 10](weeks/week10_sota_scaling/README.md)** | **`RoME-BraTS V2.5 Evid3× + TTA8` (3×)** | **16k (`128³`)** | **3-ens** | **47.15%** | **35.29%** *(Raw 37.54%)* | **78.78%** | **59.53%** *(PP)* | **Rekor tertinggi semua metrik (Full HD95 12.7 mm, LDice 47.82%; S2 LDice 22.70%; GLI Full ET 86.05%)** |
 
 ---
 
@@ -39,7 +41,7 @@ Setiap folder minggu berisi `README.md` terstruktur (**Ringkasan**, **Tabel Hasi
 | **Week 7** | [`weeks/week07_3seed_validation/`](weeks/week07_3seed_validation/README.md) | Validasi 3-Seed Penuh (18 run) & Feedback Mentor `[a]`/`[b]` | ✅ Done |
 | **Week 8** | [`weeks/week08_rfnet_wnrc_mednext_routers/`](weeks/week08_rfnet_wnrc_mednext_routers/README.md) | Fix `[a]`/`[b]`, Expert C (`MedNeXt3D`), & 6 Router + Oracle (3-seed) | ✅ Done |
 | **Week 9** | [`weeks/week09_rome_brats/`](weeks/week09_rome_brats/README.md) | `RoME-BraTS V2` Unified Internal-Router + Pseudo-T1c + Super-Teacher Proto-KD (3-seed) | ✅ Done |
-| **Week 10** | [`weeks/week10_sota_scaling/`](weeks/week10_sota_scaling/README.md) | Scaling 24k–32k iter (`128³`), BraTS Post-Processing, HD95 & Benchmark Literatur | 🔜 Next |
+| **Week 10** | [`weeks/week10_sota_scaling/`](weeks/week10_sota_scaling/README.md) | `RoME-BraTS V2.5` (`128³` 16k, Multi-Subset Pseudo-T1c, HD95 & Lesion-wise Dice, 3-seed) | ✅ Done |
 
 Master tracker lintas Week 8–10: [`docs/PLAN_WEEK_8_9_10.md`](docs/PLAN_WEEK_8_9_10.md).
 
@@ -56,7 +58,10 @@ Master tracker lintas Week 8–10: [`docs/PLAN_WEEK_8_9_10.md`](docs/PLAN_WEEK_8
 │   ├── router_w8.py                       # Benchmark 6 strategi router nol-leakage + Case/Voxel Oracle (GPU)
 │   ├── pretrain_w9.py                     # Tahap 1 Week 9: Heteroscedastic Pseudo-T1c & 4-Seq Super-Teacher (dataset_xd)
 │   ├── romebrats_w9.py                    # Tahap 2-3 Week 9: RoME-BraTS V2 + Successive Halving (2k->4k->8k)
-│   ├── eval_wilcoxon_3seed.py             # Evaluasi 3-seed & paired Wilcoxon per pasien (arahan mentor [b])
+│   ├── pretrain_w10.py                    # Tahap 1 Week 10: Multi-Subset Pseudo-T1c (7 no-T1c), MAE Shared-Init, & Teacher val-guard
+│   ├── romebrats_w10.py                   # Tahap 2 Week 10: RoME-BraTS V2.5 (12k 96³ -> 4k 128³) & Fair Scaled Baselines
+│   ├── eval_w10.py                        # Tahap 3 Week 10: Unified Eval (3-seed, Evid3x, Soup, TTA8, HD95, Lesion-wise Dice)
+│   ├── eval_wilcoxon_3seed.py             # Evaluasi 3-seed & paired Wilcoxon per pasien (arahan mentor [b], Week 7–10)
 │   ├── m3ae_modal.py                      # Runner Modal untuk kode resmi M3AE (Week 3)
 │   ├── pipeline.py                        # Pipeline baseline 2D (Week 1)
 │   └── download_brats3d.py                # Downloader BraTS 2023 ke Modal Volume
@@ -81,7 +86,8 @@ Master tracker lintas Week 8–10: [`docs/PLAN_WEEK_8_9_10.md`](docs/PLAN_WEEK_8
 │   ├── curriculum/                        # JSON ablasi Week 4–5
 │   ├── mentor/                            # JSON 3-seed Week 6–7
 │   ├── week8/                             # JSON RFNet_n, MedNeXt3D, & Router Week 8
-│   └── week9/                             # JSON Pseudo-T1c, Super-Teacher, Halving, & RoME-BraTS V2 (3-seed)
+│   ├── week9/                             # JSON Pseudo-T1c, Super-Teacher, Halving, & RoME-BraTS V2 (3-seed)
+│   └── week10/                            # JSON Multi-Subset Pseudo-T1c, V2.5 (3-seed, Evid3x, TTA8, HD95/LDice), & M3AE/RFNet_n 16k
 ├── experiments/                           # Runner eksperimen pendukung (Kaggle & PC lokal)
 │   ├── kaggle_curriculum/
 │   ├── kaggle_uafaimm/
