@@ -8,7 +8,13 @@ Penelitian dan implementasi segmentasi tumor otak 3D tahan-modalitas-hilang (*Mi
 
 Pada **56 pasien validasi, seed 0**, V3n meningkatkan Dice NCR tanpa T1c dari 30,02% menjadi 31,25% dibanding V3. Dice ET turun dari 48,68% menjadi 48,47%. Kedua model telah menyelesaikan 8.000 iterasi tahap akhir. **Hasil ini bukan skor uji** dan tidak masuk tabel Week 1–10.
 
-[Laporan Week 11](weeks/week11_rome_brats_v3/README.md) · [Perbandingan validasi V2.5, V3, V3n (CSV)](web/week11/validation_seed0.csv)
+[Catatan eksperimen](weeks/week11_rome_brats_v3/README.md) · [Perbandingan validasi V2.5, V3, V3n (CSV)](web/week11/validation_seed0.csv)
+
+### Laporan kerja praktik Week 11–13
+
+- [Week 11 — RoME-BraTS V3 dan pseudo-T1c (Word)](weeks/week11_rome_brats_v3/reports/Update_Topik1_Week11.docx). Validasi pada 56 pasien, seed 0.
+- [Week 12 — Evaluasi V3n (Word)](weeks/week12_v3n_validation/reports/Update_Topik1_Week12.docx). [Perubahan metrik validasi](web/week12/validation_delta_seed0.csv) dan [sensitivitas terhadap bobot ET](web/week12/score_sensitivity_seed0.csv).
+- [Week 13 — Kontribusi sekuens MRI (Word)](weeks/week13_modality_analysis/reports/Update_Topik1_Week13.docx). [Nilai Shapley](web/week13/shapley_v25_raw.csv) dan [uji berpasangan ET](web/week13/paired_et_v25_raw.csv) menggunakan arsip **V2.5** pada 61 pasien uji dan tiga seed, bukan hasil pengujian V3.
 
 ## Ringkasan Progres (Week 1 – Week 10)
 
@@ -49,6 +55,8 @@ Setiap folder minggu berisi `README.md` terstruktur (**Ringkasan**, **Tabel Hasi
 | **Week 9** | [`weeks/week09_rome_brats/`](weeks/week09_rome_brats/README.md) | `RoME-BraTS V2` Unified Internal-Router + Pseudo-T1c + Super-Teacher Proto-KD (3-seed) | ✅ Done |
 | **Week 10** | [`weeks/week10_sota_scaling/`](weeks/week10_sota_scaling/README.md) | `RoME-BraTS V2.5` (`128³` 16k, Multi-Subset Pseudo-T1c, HD95 & Lesion-wise Dice, 3-seed) | ✅ Done |
 | **Week 11** | [`weeks/week11_rome_brats_v3/`](weeks/week11_rome_brats_v3/README.md) | Pseudo-T1c, RoME-BraTS V3 dan V3n (`128³`, 24k, seed 0) | Validasi selesai |
+| **Week 12** | [Laporan V3n](weeks/week12_v3n_validation/reports/Update_Topik1_Week12.docx) | Sensitivitas skor validasi terhadap bobot ET, NCR, dan TC | Analisis selesai |
+| **Week 13** | [Laporan kontribusi sekuens](weeks/week13_modality_analysis/reports/Update_Topik1_Week13.docx) | Analisis retrospektif V2.5, 15 kombinasi sekuens, tiga seed | Analisis selesai |
 
 Master tracker lintas Week 8–10: [`docs/PLAN_WEEK_8_9_10.md`](docs/PLAN_WEEK_8_9_10.md).
 
