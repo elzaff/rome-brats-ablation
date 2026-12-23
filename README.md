@@ -4,6 +4,12 @@ Penelitian dan implementasi segmentasi tumor otak 3D tahan-modalitas-hilang (*Mi
 
 ---
 
+## Week 11 — Validasi RoME-BraTS V3 dan V3n
+
+Pada **56 pasien validasi, seed 0**, V3n meningkatkan Dice NCR tanpa T1c dari 30,02% menjadi 31,25% dibanding V3. Dice ET turun dari 48,68% menjadi 48,47%. Kedua model telah menyelesaikan 8.000 iterasi tahap akhir. **Hasil ini bukan skor uji** dan tidak masuk tabel Week 1–10.
+
+[Laporan Week 11](weeks/week11_rome_brats_v3/README.md) · [Perbandingan validasi V2.5, V3, V3n (CSV)](web/week11/validation_seed0.csv)
+
 ## Ringkasan Progres (Week 1 – Week 10)
 
 Seluruh angka 3D di bawah diukur pada **61 pasien uji identik** (`18 GLI / 17 MEN / 26 MET`) dengan split tetap (`270 train / 56 val / 61 test`) dan **0% test leakage** (seluruh kalibrasi & bobot router di-fit hanya di `val`).
@@ -42,6 +48,7 @@ Setiap folder minggu berisi `README.md` terstruktur (**Ringkasan**, **Tabel Hasi
 | **Week 8** | [`weeks/week08_rfnet_wnrc_mednext_routers/`](weeks/week08_rfnet_wnrc_mednext_routers/README.md) | Fix `[a]`/`[b]`, Expert C (`MedNeXt3D`), & 6 Router + Oracle (3-seed) | ✅ Done |
 | **Week 9** | [`weeks/week09_rome_brats/`](weeks/week09_rome_brats/README.md) | `RoME-BraTS V2` Unified Internal-Router + Pseudo-T1c + Super-Teacher Proto-KD (3-seed) | ✅ Done |
 | **Week 10** | [`weeks/week10_sota_scaling/`](weeks/week10_sota_scaling/README.md) | `RoME-BraTS V2.5` (`128³` 16k, Multi-Subset Pseudo-T1c, HD95 & Lesion-wise Dice, 3-seed) | ✅ Done |
+| **Week 11** | [`weeks/week11_rome_brats_v3/`](weeks/week11_rome_brats_v3/README.md) | Pseudo-T1c, RoME-BraTS V3 dan V3n (`128³`, 24k, seed 0) | Validasi selesai |
 
 Master tracker lintas Week 8–10: [`docs/PLAN_WEEK_8_9_10.md`](docs/PLAN_WEEK_8_9_10.md).
 
@@ -61,6 +68,8 @@ Master tracker lintas Week 8–10: [`docs/PLAN_WEEK_8_9_10.md`](docs/PLAN_WEEK_8
 │   ├── pretrain_w10.py                    # Tahap 1 Week 10: Multi-Subset Pseudo-T1c (7 no-T1c), MAE Shared-Init, & Teacher val-guard
 │   ├── romebrats_w10.py                   # Tahap 2 Week 10: RoME-BraTS V2.5 (12k 96³ -> 4k 128³) & Fair Scaled Baselines
 │   ├── eval_w10.py                        # Tahap 3 Week 10: Unified Eval (3-seed, Evid3x, Soup, TTA8, HD95, Lesion-wise Dice)
+│   ├── v3_core.py                         # Model V3, pemuatan volume lokal, augmentasi GPU, dan loss
+│   ├── train_v3_local.py                  # Pelatihan Pseudo-T1c, V3, V3n dan validasi lokal
 │   ├── eval_wilcoxon_3seed.py             # Evaluasi 3-seed & paired Wilcoxon per pasien (arahan mentor [b], Week 7–10)
 │   ├── m3ae_modal.py                      # Runner Modal untuk kode resmi M3AE (Week 3)
 │   ├── pipeline.py                        # Pipeline baseline 2D (Week 1)
@@ -70,7 +79,8 @@ Master tracker lintas Week 8–10: [`docs/PLAN_WEEK_8_9_10.md`](docs/PLAN_WEEK_8
 │   ├── ...
 │   ├── week08_rfnet_wnrc_mednext_routers/
 │   ├── week09_rome_brats/
-│   └── week10_sota_scaling/
+│   ├── week10_sota_scaling/
+│   └── week11_rome_brats_v3/
 ├── docs/                                  # Dokumen referensi, tracker roadmap, ringkasan paper, & gambar
 │   ├── PLAN_WEEK_8_9_10.md
 │   ├── RINGKASAN_PAPER.md
@@ -87,7 +97,8 @@ Master tracker lintas Week 8–10: [`docs/PLAN_WEEK_8_9_10.md`](docs/PLAN_WEEK_8
 │   ├── mentor/                            # JSON 3-seed Week 6–7
 │   ├── week8/                             # JSON RFNet_n, MedNeXt3D, & Router Week 8
 │   ├── week9/                             # JSON Pseudo-T1c, Super-Teacher, Halving, & RoME-BraTS V2 (3-seed)
-│   └── week10/                            # JSON Multi-Subset Pseudo-T1c, V2.5 (3-seed, Evid3x, TTA8, HD95/LDice), & M3AE/RFNet_n 16k
+│   ├── week10/                            # JSON Multi-Subset Pseudo-T1c, V2.5 (3-seed, Evid3x, TTA8, HD95/LDice), & M3AE/RFNet_n 16k
+│   └── week11/                            # JSON Pseudo-T1c, V3, V3n dan CSV validasi seed 0
 ├── experiments/                           # Runner eksperimen pendukung (Kaggle & PC lokal)
 │   ├── kaggle_curriculum/
 │   ├── kaggle_uafaimm/
