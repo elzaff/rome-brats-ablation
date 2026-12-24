@@ -1,0 +1,313 @@
+{
+  "audience": "Laporan kerja praktik, Word A4 dan repositori; bukan pengajuan jurnal",
+  "width_mm": 157,
+  "font": "Arial",
+  "background": "#ffffff",
+  "validation": "BraTS 2023, 56 pasien dengan anotasi ET. S2: T1n + T2w + T2f. Lengkap: S2 + T1c. Tanpa pascapemrosesan. Tidak ada imputasi.",
+  "week12_14": "Selisih Dice ET = 100 × (varian − pembanding), poin persentase. IK 95% persentil: 5.000 bootstrap berpasangan per pasien, seed 12. Untuk rerata tiga seed, rata-ratakan Dice tiap pasien sebelum bootstrap. Penggabungan prediksi memakai rerata logit sebelum argmax.",
+  "analysis": [
+    "src/v3_light_heads.py",
+    "src/week12_decoder.py",
+    "src/week12_ensemble.py",
+    "src/week13_hard_et.py",
+    "src/week14_lesions.py"
+  ],
+  "figures": {
+    "week11.png": {
+      "sources": {
+        "web/week11/validation_seed0.csv": "eeb60d760420708a737043e428fbb29493f622744925d9c6cea96f54d5356ae7"
+      },
+      "values": [
+        {
+          "model": "V2.5",
+          "seed": 0,
+          "S2_ET_pct": 44.39138545569008,
+          "Full_ET_pct": 79.15998119621867
+        },
+        {
+          "model": "V3",
+          "seed": 0,
+          "S2_ET_pct": 48.67816453611222,
+          "Full_ET_pct": 79.01364653126038
+        },
+        {
+          "model": "V3n",
+          "seed": 0,
+          "S2_ET_pct": 48.47042452187252,
+          "Full_ET_pct": 79.09370926477573
+        }
+      ],
+      "description": "Dice ET tanpa T1c lebih rendah daripada dengan empat sekuens pada semua model. V2.5 : 44,39% dan 79,16%; V3 : 48,68% dan 79,01%; V3n : 48,47% dan 79,09%",
+      "seeds": [
+        0
+      ],
+      "settings": {
+        "formats": [
+          "png"
+        ],
+        "dpi": 400.0,
+        "transparent": false,
+        "tiff_rgb": false,
+        "bbox_inches": null,
+        "pad_inches": 0.1,
+        "facecolor": "white",
+        "font_mode": "truetype",
+        "figure_size_inches": [
+          6.181102362204725,
+          1.7322834645669292
+        ]
+      },
+      "versions": {
+        "matplotlib": "3.10.0",
+        "pillow": "11.3.0"
+      },
+      "sha256": "fbbc7371376374a0bc0611fe693d74e02185accda269309ef799ffaf0e491d1a"
+    },
+    "week12.png": {
+      "sources": {
+        "web/week12/decoder_ablation.json": "d8ef95e42f6ffb6fe49c5717c1550918316db3db166265e56e5ee4f1c40927e9",
+        "web/week12/decoder_ensemble.json": "ba2a712802b72b09e55090e3f9144a124e13f31e4e7c7fef632536c2863311f5"
+      },
+      "values": [
+        {
+          "label": "Kontrol 12 − V3",
+          "source": "web/week12/decoder_ablation.json",
+          "comparison": "control_vs_v3",
+          "n": 56,
+          "delta_pp": 1.3802212830339347,
+          "ci95_pp": [
+            -0.13494832050701028,
+            3.0985083424309443
+          ]
+        },
+        {
+          "label": "Penalti − kontrol 12",
+          "source": "web/week12/decoder_ablation.json",
+          "comparison": "ncr_vs_control",
+          "n": 56,
+          "delta_pp": -0.21863727164307323,
+          "ci95_pp": [
+            -0.3359596970296721,
+            -0.10521053850985854
+          ]
+        },
+        {
+          "label": "Rerata kontrol − V3",
+          "source": "web/week12/decoder_ensemble.json",
+          "comparison": "mean_seed_vs_v3",
+          "n": 56,
+          "delta_pp": 1.181326270932469,
+          "ci95_pp": [
+            -0.3188143742732177,
+            2.837747071327918
+          ]
+        },
+        {
+          "label": "Gabungan − rerata",
+          "source": "web/week12/decoder_ensemble.json",
+          "comparison": "ensemble_vs_mean_seed",
+          "n": 56,
+          "delta_pp": 0.062340790944035246,
+          "ci95_pp": [
+            0.02518296647336328,
+            0.10920252594057603
+          ]
+        },
+        {
+          "label": "Gabungan − kontrol 12",
+          "source": "web/week12/decoder_ensemble.json",
+          "comparison": "ensemble_vs_seed12",
+          "n": 56,
+          "delta_pp": -0.13655422115743035,
+          "ci95_pp": [
+            -0.3746374168910399,
+            0.07603728809281042
+          ]
+        }
+      ],
+      "description": "Penalti NCR menurunkan Dice ET pada seed 12. Interval rerata tiga seed kontrol terhadap V3 melintasi nol. Kontrol 12 − V3 : +1,38  [−0,13 ; +3,10]. Penalti − kontrol 12 : −0,22  [−0,34 ; −0,11]. Rerata kontrol − V3 : +1,18  [−0,32 ; +2,84]. Gabungan − rerata : +0,06  [+0,03 ; +0,11]. Gabungan − kontrol 12 : −0,14  [−0,37 ; +0,08].",
+      "seeds": [
+        12,
+        13,
+        14
+      ],
+      "settings": {
+        "formats": [
+          "png"
+        ],
+        "dpi": 400.0,
+        "transparent": false,
+        "tiff_rgb": false,
+        "bbox_inches": null,
+        "pad_inches": 0.1,
+        "facecolor": "white",
+        "font_mode": "truetype",
+        "figure_size_inches": [
+          6.181102362204725,
+          2.204724409448819
+        ]
+      },
+      "versions": {
+        "matplotlib": "3.10.0",
+        "pillow": "11.3.0"
+      },
+      "sha256": "bab21dc0783778e7478b81b42be5c2023317843a4a05511f4653c0cb5691f3f7"
+    },
+    "week13.png": {
+      "sources": {
+        "web/week13/hard_et.json": "ba6ce3996f8575188680e8f873595b3fc3f0c552f172dbff0fd39051d609e203"
+      },
+      "values": [
+        {
+          "label": "Kontrol − awal",
+          "source": "web/week13/hard_et.json",
+          "comparison": "control_vs_start",
+          "n": 56,
+          "delta_pp": -0.25784978832193034,
+          "ci95_pp": [
+            -1.7169695236716322,
+            1.16364467809839
+          ]
+        },
+        {
+          "label": "Hard ET − awal",
+          "source": "web/week13/hard_et.json",
+          "comparison": "hard_vs_start",
+          "n": 56,
+          "delta_pp": -0.3638999532885885,
+          "ci95_pp": [
+            -1.8490954275469536,
+            1.0032154866636374
+          ]
+        },
+        {
+          "label": "Hard ET − kontrol",
+          "source": "web/week13/hard_et.json",
+          "comparison": "hard_vs_control",
+          "n": 56,
+          "delta_pp": -0.10605016496665817,
+          "ci95_pp": [
+            -0.4609734710637723,
+            0.27255010490508097
+          ]
+        }
+      ],
+      "description": "Rerata Dice ET Hard ET lebih rendah daripada kontrol dan model awal. Seluruh interval mencakup nol. Kontrol − awal : −0,26  [−1,72 ; +1,16]. Hard ET − awal : −0,36  [−1,85 ; +1,00]. Hard ET − kontrol : −0,11  [−0,46 ; +0,27].",
+      "seeds": [
+        12,
+        13,
+        14
+      ],
+      "settings": {
+        "formats": [
+          "png"
+        ],
+        "dpi": 400.0,
+        "transparent": false,
+        "tiff_rgb": false,
+        "bbox_inches": null,
+        "pad_inches": 0.1,
+        "facecolor": "white",
+        "font_mode": "truetype",
+        "figure_size_inches": [
+          6.181102362204725,
+          2.0078740157480315
+        ]
+      },
+      "versions": {
+        "matplotlib": "3.10.0",
+        "pillow": "11.3.0"
+      },
+      "sha256": "6f08587b88e93be8197beedbfd26a3fe36539df42b85799870bc6295b43fdbd4"
+    },
+    "week14.png": {
+      "sources": {
+        "web/week14/lesions_tta.json": "4bef2338caf8e290de6d42e380a2751eb5f34fd96309955e2666f6af9c920b5c"
+      },
+      "values": [
+        {
+          "label": "Voxel − acuan",
+          "source": "web/week14/lesions_tta.json",
+          "comparison": "voxel_vs_base",
+          "n": 56,
+          "delta_pp": -0.07161171050578503,
+          "ci95_pp": [
+            -0.11474259330263469,
+            -0.028996555050963088
+          ]
+        },
+        {
+          "label": "Lesi − voxel",
+          "source": "web/week14/lesions_tta.json",
+          "comparison": "lesion_vs_voxel",
+          "n": 56,
+          "delta_pp": 0.06288270436483227,
+          "ci95_pp": [
+            -0.06310253071973354,
+            0.22244023592895482
+          ]
+        },
+        {
+          "label": "TTA pada acuan",
+          "source": "web/week14/lesions_tta.json",
+          "comparison": "base_tta_vs_base",
+          "n": 56,
+          "delta_pp": 1.175476696038085,
+          "ci95_pp": [
+            0.4543388385957127,
+            1.9289692798191176
+          ]
+        },
+        {
+          "label": "TTA pada voxel",
+          "source": "web/week14/lesions_tta.json",
+          "comparison": "voxel_tta_vs_voxel",
+          "n": 56,
+          "delta_pp": 1.1932253238044996,
+          "ci95_pp": [
+            0.4772673268550503,
+            1.9477740890447224
+          ]
+        },
+        {
+          "label": "TTA pada lesi",
+          "source": "web/week14/lesions_tta.json",
+          "comparison": "lesion_tta_vs_lesion",
+          "n": 56,
+          "delta_pp": 1.141538244650295,
+          "ci95_pp": [
+            0.44430360581644923,
+            1.866918947966397
+          ]
+        }
+      ],
+      "description": "TTA meningkatkan Dice ET pada ketiga skema. Selisih antara pemilihan lesi dan pemilihan voxel mendekati nol. Voxel − acuan : −0,07  [−0,11 ; −0,03]. Lesi − voxel : +0,06  [−0,06 ; +0,22]. TTA pada acuan : +1,18  [+0,45 ; +1,93]. TTA pada voxel : +1,19  [+0,48 ; +1,95]. TTA pada lesi : +1,14  [+0,44 ; +1,87].",
+      "seeds": [
+        12,
+        13,
+        14
+      ],
+      "settings": {
+        "formats": [
+          "png"
+        ],
+        "dpi": 400.0,
+        "transparent": false,
+        "tiff_rgb": false,
+        "bbox_inches": null,
+        "pad_inches": 0.1,
+        "facecolor": "white",
+        "font_mode": "truetype",
+        "figure_size_inches": [
+          6.181102362204725,
+          2.2440944881889764
+        ]
+      },
+      "versions": {
+        "matplotlib": "3.10.0",
+        "pillow": "11.3.0"
+      },
+      "sha256": "a87f3d0eb7fdef86ec4824097977ab4565b58b6ef8dc107e75fffd52e888f4ea"
+    }
+  }
+}

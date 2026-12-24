@@ -4,17 +4,36 @@ Penelitian dan implementasi segmentasi tumor otak 3D tahan-modalitas-hilang (*Mi
 
 ---
 
-## Week 11 — Validasi RoME-BraTS V3 dan V3n
+## Laporan kerja praktik Week 11–14
 
-Pada **56 pasien validasi, seed 0**, V3n meningkatkan Dice NCR tanpa T1c dari 30,02% menjadi 31,25% dibanding V3. Dice ET turun dari 48,68% menjadi 48,47%. Kedua model telah menyelesaikan 8.000 iterasi tahap akhir. **Hasil ini bukan skor uji** dan tidak masuk tabel Week 1–10.
+**[Unduh laporan gabungan (Word)](weeks/reports/Update_Topik1_Week11-14.docx)** · [Data dan sumber grafik](weeks/reports/figures/manifest.json)
 
-[Catatan eksperimen](weeks/week11_rome_brats_v3/README.md) · [Perbandingan validasi V2.5, V3, V3n (CSV)](web/week11/validation_seed0.csv)
+Pada 56 pasien validasi tanpa T1c, penggabungan prediksi dari delapan orientasi MRI (TTA) menaikkan rerata Dice ET dari **49,85% menjadi 51,03%**. Kenaikannya 1,18 poin persentase (IK 95%: 0,45 hingga 1,93). Namun, proporsi lesi ET kecil yang terdeteksi tidak meningkat. Hasil validasi ini terpisah dari skor 61 pasien uji pada tabel Week 1–10.
 
-### Laporan kerja praktik Week 11–13
+| Minggu | Pertanyaan dan hasil | Laporan |
+| :-- | :-- | :-- |
+| 11 | **V3 dan V3n.** Dibandingkan V3, V3n meningkatkan Dice NCR 1,23 poin, tetapi menurunkan Dice ET 0,21 poin pada seed 0. | [Word](weeks/week11_rome_brats_v3/reports/Update_Topik1_Week11.docx) |
+| 12 | **Decoder dan replikasi.** Decoder kontrol mencapai 50,05% pada seed 12. Rerata tiga seed 49,85%, sedangkan gabungan prediksinya 49,91%. | [Word](weeks/week12_decoder/reports/Update_Topik1_Week12.docx) |
+| 13 | **Hard ET.** Memberi bobot tambahan pada voxel yang sulit menghasilkan Dice ET 49,49%, dibandingkan 49,59% pada kontrol dengan pelatihan yang sama panjang. | [Word](weeks/week13_hard_et/reports/Update_Topik1_Week13.docx) |
+| 14 | **Pemilihan lesi dan TTA.** TTA meningkatkan Dice ET pada ketiga cara memilih pusat patch. Rerata tertinggi berasal dari decoder acuan dengan TTA. | [Word](weeks/week14_lesions_tta/reports/Update_Topik1_Week14.docx) |
 
-- [Week 11 — RoME-BraTS V3 dan pseudo-T1c (Word)](weeks/week11_rome_brats_v3/reports/Update_Topik1_Week11.docx). Validasi pada 56 pasien, seed 0.
-- [Week 12 — Evaluasi V3n (Word)](weeks/week12_v3n_validation/reports/Update_Topik1_Week12.docx). [Perubahan metrik validasi](web/week12/validation_delta_seed0.csv) dan [sensitivitas terhadap bobot ET](web/week12/score_sensitivity_seed0.csv).
-- [Week 13 — Kontribusi sekuens MRI (Word)](weeks/week13_modality_analysis/reports/Update_Topik1_Week13.docx). [Nilai Shapley](web/week13/shapley_v25_raw.csv) dan [uji berpasangan ET](web/week13/paired_et_v25_raw.csv) menggunakan arsip **V2.5** pada 61 pasien uji dan tiga seed, bukan hasil pengujian V3.
+![Week 14: TTA meningkatkan Dice ET sekitar satu poin pada ketiga skema. Selisih sampling lesi terhadap voxel mendekati nol.](weeks/reports/figures/week14.png)
+
+Titik menunjukkan rerata selisih Dice ET, garis menunjukkan interval kepercayaan 95% dari 5.000 sampel bootstrap berpasangan. Skor tiga seed dirata-ratakan per pasien sebelum pengambilan sampel ulang. Setiap seed fine-tuning berawal dari checkpoint V3 yang sama. [Data grafik Week 14](web/week14/lesions_tta.json)
+
+### Hasil dan kode eksperimen
+
+- **Week 11:** [Catatan dan protokol](weeks/week11_rome_brats_v3/README.md), [validasi seed 0](web/week11/validation_seed0.csv), [selisih V3n](web/week11/validation_delta_seed0.csv), [sensitivitas bobot ET](web/week11/score_sensitivity_seed0.csv).
+- **Week 12:** [Dua modul pendahuluan](src/v3_light_heads.py) dan [hasilnya](web/week12/v3_light_heads.json), [ablasi decoder](src/week12_decoder.py) dan [skor](web/week12/decoder_ablation.json), [replikasi](src/week12_ensemble.py) dan [hasil tiga seed](web/week12/decoder_ensemble.json).
+- **Week 13:** [Hard ET](src/week13_hard_et.py), [ringkasan](web/week13/hard_et.json), hasil seed [12](web/week13/hard_et_seed12.json), [13](web/week13/hard_et_seed13.json), [14](web/week13/hard_et_seed14.json).
+- **Week 14:** [Sampling dan TTA](src/week14_lesions.py), [ringkasan](web/week14/lesions_tta.json), hasil seed [12](web/week14/lesions_tta_seed12.json), [13](web/week14/lesions_tta_seed13.json), [14](web/week14/lesions_tta_seed14.json).
+- **Analisis tambahan Week 10:** [Shapley](web/week10/shapley_v25_raw.csv) dan [uji berpasangan ET](web/week10/paired_et_v25_raw.csv) dari arsip uji V2.5, bukan hasil pengujian V3.
+
+Nama folder keluaran di PC lab dipertahankan agar checkpoint tetap terbaca. `runs/week13_ensemble` memuat replikasi Week 12, `runs/week14_hard_et` memuat Hard ET Week 13, dan `runs/week14_lesions` memuat eksperimen Week 14. Pada JSON uji pendahuluan, `week12` dan `week13` menandai perbandingan modul per voxel dan modul spasial. Kedua uji ini dibahas di Week 12.
+
+### Perangkat penyusunan laporan
+
+Panduan penulisan dan visualisasi: T. Kassis, V. Agarwal, Y. He, D. Patel, dan A. M. Brueckner, “[Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents](https://doi.org/10.48550/arXiv.2609.00065),” arXiv:2609.00065, 2026. Rujukan ini terkait penyajian laporan, bukan sumber skor segmentasi.
 
 ## Ringkasan Progres (Week 1 – Week 10)
 
@@ -55,8 +74,9 @@ Setiap folder minggu berisi `README.md` terstruktur (**Ringkasan**, **Tabel Hasi
 | **Week 9** | [`weeks/week09_rome_brats/`](weeks/week09_rome_brats/README.md) | `RoME-BraTS V2` Unified Internal-Router + Pseudo-T1c + Super-Teacher Proto-KD (3-seed) | ✅ Done |
 | **Week 10** | [`weeks/week10_sota_scaling/`](weeks/week10_sota_scaling/README.md) | `RoME-BraTS V2.5` (`128³` 16k, Multi-Subset Pseudo-T1c, HD95 & Lesion-wise Dice, 3-seed) | ✅ Done |
 | **Week 11** | [`weeks/week11_rome_brats_v3/`](weeks/week11_rome_brats_v3/README.md) | Pseudo-T1c, RoME-BraTS V3 dan V3n (`128³`, 24k, seed 0) | Validasi selesai |
-| **Week 12** | [Laporan V3n](weeks/week12_v3n_validation/reports/Update_Topik1_Week12.docx) | Sensitivitas skor validasi terhadap bobot ET, NCR, dan TC | Analisis selesai |
-| **Week 13** | [Laporan kontribusi sekuens](weeks/week13_modality_analysis/reports/Update_Topik1_Week13.docx) | Analisis retrospektif V2.5, 15 kombinasi sekuens, tiga seed | Analisis selesai |
+| **Week 12** | [Decoder dan replikasi](weeks/week12_decoder/reports/Update_Topik1_Week12.docx) | Uji pendahuluan, ablasi NCR, tiga seed dan ensemble | Validasi selesai |
+| **Week 13** | [Hard ET](weeks/week13_hard_et/reports/Update_Topik1_Week13.docx) | Pembobotan voxel ET yang sulit, tiga seed | Validasi selesai |
+| **Week 14** | [Sampling dan TTA](weeks/week14_lesions_tta/reports/Update_Topik1_Week14.docx) | Pemilihan pusat patch dan inferensi delapan orientasi | Validasi selesai |
 
 Master tracker lintas Week 8–10: [`docs/PLAN_WEEK_8_9_10.md`](docs/PLAN_WEEK_8_9_10.md).
 
