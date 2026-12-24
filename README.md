@@ -6,7 +6,7 @@ Penelitian dan implementasi segmentasi tumor otak 3D tahan-modalitas-hilang (*Mi
 
 ## Laporan kerja praktik Week 11–14
 
-**[Unduh laporan gabungan (Word)](weeks/reports/Update_Topik1_Week11-14.docx)** · [Data dan sumber grafik](weeks/reports/figures/manifest.json)
+**[Baca laporan lengkap di GitHub](docs/PROGRES_WEEK_11_14.md)** · [Unduh Word](weeks/reports/Update_Topik1_Week11-14.docx) · [Data dan sumber grafik](weeks/reports/figures/manifest.json)
 
 Pada 56 pasien validasi tanpa T1c, penggabungan prediksi dari delapan orientasi MRI (TTA) menaikkan rerata Dice ET dari **49,85% menjadi 51,03%**. Kenaikannya 1,18 poin persentase (IK 95%: 0,45 hingga 1,93). Namun, proporsi lesi ET kecil yang terdeteksi tidak meningkat. Hasil validasi ini terpisah dari skor 61 pasien uji pada tabel Week 1–10.
 
@@ -78,7 +78,7 @@ Setiap folder minggu berisi `README.md` terstruktur (**Ringkasan**, **Tabel Hasi
 | **Week 13** | [Hard ET](weeks/week13_hard_et/reports/Update_Topik1_Week13.docx) | Pembobotan voxel ET yang sulit, tiga seed | Validasi selesai |
 | **Week 14** | [Sampling dan TTA](weeks/week14_lesions_tta/reports/Update_Topik1_Week14.docx) | Pemilihan pusat patch dan inferensi delapan orientasi | Validasi selesai |
 
-Master tracker lintas Week 8–10: [`docs/PLAN_WEEK_8_9_10.md`](docs/PLAN_WEEK_8_9_10.md).
+[Catatan eksperimen Week 8–10](docs/PLAN_WEEK_8_9_10.md) · [Hasil validasi Week 11–14](docs/PROGRES_WEEK_11_14.md)
 
 ---
 

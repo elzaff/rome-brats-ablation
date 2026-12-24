@@ -1,5 +1,7 @@
 # Master Plan Tracker: Week 8, 9, 10 (SOTA Brain Tumor Segmentation — Missing T1c)
 
+Lanjutan: [Week 11–14 — validasi V3, decoder, Hard ET dan TTA](PROGRES_WEEK_11_14.md). Hasil lanjutan memakai 56 pasien validasi, bukan 61 pasien uji yang menjadi dasar perbandingan akhir Week 10.
+
 Tanggal dibuat: 2026-12-01 (diperbarui setelah penyelesaian penuh Week 8).  
 Target utama: SOTA pada Skenario 2 (`T1n+T2w+T2f`, T1c hilang) sekaligus menjaga NCR, 4-sequence lengkap, dan seluruh 15 kombinasi sekuens pada BraTS 2023 (`270 train / 56 val / 61 test`, campuran GLI/MEN/MET).
 
